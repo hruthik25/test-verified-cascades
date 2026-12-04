@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite the paper."
+title: "When Do Test-Verified LLM Cascades Fail? Correlated Errors and Cross-Model Verification for Code Generation"
+authors:
+  - family-names: Vurukonda
+    given-names: Hruthik
+type: software
+license: MIT
+repository-code: "https://github.com/hruthik25/test-verified-cascades"
+preferred-citation:
+  type: generic
+  title: "When Do Test-Verified LLM Cascades Fail? Correlated Errors and Cross-Model Verification for Code Generation"
+  authors:
+    - family-names: Vurukonda
+      given-names: Hruthik
+  year: 2026
+  publisher:
+    name: Zenodo
+  doi: "10.5281/zenodo.24648470"
