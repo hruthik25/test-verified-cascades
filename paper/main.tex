@@ -1,0 +1,633 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+
+\title{When Do Test-Verified LLM Cascades Fail?\\
+\large Correlated Errors and Cross-Model Verification for Code Generation}
+\author{Hruthik Vurukonda\\
+Independent Researcher\\
+\texttt{hruthik.vurukonda@gmail.com}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Cascades that answer with a cheap language model and escalate to a stronger one only when a check fails promise large savings for
+code generation, where programs can be executed against tests. We study when such test-verified cascades fail. On HumanEval+ and MBPP+,
+a three-tier cascade (Gemini 2.5 Flash-Lite $\rightarrow$ GPT-4o-mini $\rightarrow$ Claude Haiku 4.5) that escalates when a program fails
+the original benchmark tests reaches accuracy comparable to always using the strongest model (91.1\% vs.\ 89.1\% and 80.4\% vs.\ 78.8\%; no
+significant difference) at 6.2$\times$ and 4.6$\times$ lower cost, and the conclusion holds under greedy decoding. Its weakness is
+verification: it accepts a program that passes the weak original tests but fails the expanded tests in 6.0\% and 15.1\% of runs. A controlled
+experiment that varies only the verifier's tests confirms the cause: a few extra correct tests per task cut MBPP+ false accepts from 14.1\% to
+6.2\%---mostly by turning silent errors into detected failures---and make the cascade significantly more accurate than the strongest model
+on both benchmarks. Self-consistency does not repair false
+accepts at reasonable cost, consistent with errors being correlated within a model: two wrong programs from the same model behave identically on our
+probe inputs in 72--81\% of cases on MBPP+, versus 54--59\% across models, also on a task-matched subset. Behavioural agreement with a
+different model therefore detects more errors than agreement among a model's own samples, whereas LLM judges and model-written tests show no
+consistent cross-model gain. Because most programs these checks reject are in fact correct, better detection does not improve end-to-end
+accuracy. Verifier precision under correlated errors is the main open problem for cost-efficient code cascades.
+\end{abstract}
+
+\section{Introduction}
+Using one strong language model for every request is expensive, while cheap models fail unpredictably. Routing and
+cascading systems address this by sending each request to the cheapest model likely to succeed
+\citep{chen2023frugalgpt,ong2024routellm,madaan2023automix,hu2024routerbench,routingsurvey2026}. Code generation
+is a natural setting for cascades because a candidate program can be \emph{executed}: if it passes available tests, the
+cascade stops; otherwise it escalates \citep{codecascade2024}.
+
+This design rests on an assumption that is rarely measured directly: that passing the available tests means the program
+is correct. EvalPlus showed that the original HumanEval and MBPP tests miss many bugs, lowering measured pass rates once
+80$\times$ (HumanEval+) and 35$\times$ (MBPP+) more tests are added \citep{liu2023evalplus,chen2021codex,austin2021mbpp}.
+This makes HumanEval+/MBPP+ a natural setting for studying cascades: the original tests play the role of the weak, cheap
+verifier available at deployment time, and the Plus tests provide ground truth.
+
+We ask three questions. (1) How do test-verified cascades compare with single models on cost and accuracy when evaluated
+rigorously? (2) How often do they accept wrong programs, and does sample-based self-consistency
+\citep{wang2023selfconsistency,yue2024mot} fix this? (3) If not, are errors correlated within a model---and does verification by
+a different model help?
+
+\paragraph{Contributions.}
+\begin{itemize}\itemsep0pt
+\item A paired evaluation of single models, a three-tier cascade, and an oracle on HumanEval+ and MBPP+ with the official
+EvalPlus evaluator, five samples per task, task-clustered bootstrap inference, retry baselines that separate model diversity from extra
+attempts, and a greedy-decoding check (\S\ref{sec:cascade}).
+\item A controlled verifier-strength experiment showing that false accepts fall steadily as tests are added to the verifier, mostly
+because errors become detected failures, and that a few extra tests let the cascade significantly outperform the strongest model (\S\ref{sec:strength}).
+\item Evidence that sample-based self-consistency does not repair false accepts at a reasonable cost (\S\ref{sec:consistency}).
+\item A direct measurement of within- vs.\ cross-model error dependence, including how often two wrong programs share the
+same wrong behaviour, with a task-matched control (\S\ref{sec:corr}).
+\item A generator--verifier comparison of three verifier types---behavioural agreement and model-written tests for all $3{\times}3$ pairs,
+LLM judges for $3{\times}2$ pairs---reporting catch rate, false-rejection rate, Youden's $J$, and rejection precision (\S\ref{sec:cross}).
+\end{itemize}
+
+\section{Related Work}
+\paragraph{Routing and cascades.} FrugalGPT \citep{chen2023frugalgpt} introduced LLM cascades with a learned scorer;
+AutoMix \citep{madaan2023automix} uses self-verification to decide escalation; RouteLLM \citep{ong2024routellm} learns
+routers from preference data; RouterBench \citep{hu2024routerbench} and LLMRouterBench \citep{llmrouterbench2026} provide
+benchmarks, and \citet{routingsurvey2026} survey the area. \citet{yue2024mot} use answer consistency of the weaker model as
+an escalation signal for reasoning tasks. Closest to our setting, \citet{codecascade2024} cascade code models with
+self-generated tests, using the tests both to improve and to evaluate candidates. We do not propose a new cascade; we measure how verifier
+strength and verifier independence govern cascade failures on standard benchmarks.
+
+\paragraph{Correlated errors and verification.} \citet{kim2025correlated} show, across more than 350 LLMs, that model errors are
+substantially correlated, with shared architectures and providers among the drivers, with consequences for LLM-as-judge evaluation. CodeT
+\citep{chen2023codet} selects programs by agreement with generated tests, and \citet{fan2024oracle} generate inputs that distinguish candidate
+programs and use an LLM to choose among their outputs; Reflexion \citep{shinn2023reflexion} repairs code using
+self-generated tests; LLM judges are widely used \citep{zheng2023judge}. When generator and verifier share a false premise, test-time
+selection can pick a wrong program even when a correct one is available \citep{verificationtrap2026}; previously generated code can bias the
+tests an LLM writes afterwards \citep{konstantinou2026coding}; and correlated verifiers cap the reliability of stacked checks \citep{correlatedverifiers2026}. We
+measure this effect inside a deployed-style code cascade, holding the verifier type fixed and varying only which model runs it.
+
+\section{Setup}\label{sec:setup}
+\paragraph{Benchmarks and scoring.} HumanEval+ (164 tasks, v0.1.10) and MBPP+ (378 tasks, v0.2.0) \citep{liu2023evalplus}.
+A program is \emph{correct} if it passes base and Plus tests under the official EvalPlus evaluator (v0.3.1, default time limits,
+parallelism 4). Evaluation ran on macOS with the EvalPlus memory rlimit disabled (the Linux limit is unsupported); the same environment
+is used for every strategy. In this environment the reference solution fails one task per benchmark (HumanEval/32, a numerical
+root-finding task, 0.61\% of HumanEval+; Mbpp/255, one Plus test, 0.26\% of MBPP+). Excluding these tasks leaves all conclusions
+unchanged: cascade vs.\ Haiku 4.5 is 91.7\% vs.\ 89.7\% (HumanEval+) and 80.6\% vs.\ 79.0\% (MBPP+), with false-accept rates of
+6.0\% and 14.9\% and cost ratios of 6.8$\times$ and 4.6$\times$.
+
+\paragraph{Models.} Gemini 2.5 Flash-Lite (cheap), GPT-4o-mini (mid), Claude Haiku 4.5 (strong), via OpenRouter in November 2026,
+temperature 0.7, five independent samples per task and model (8{,}130 generations), plus one greedy (temperature 0) generation per task and model as a robustness check. Costs are actual billed costs. Gemini is the first
+tier because it is the most accurate cheap model on both benchmarks; reversing the first two tiers lowers accuracy on both
+(HumanEval+: 90.5\% vs.\ 91.1\%, at 13\% higher cost; MBPP+: 80.0\% vs.\ 80.4\%, at 12\% lower cost).
+
+\paragraph{Strategies.} \emph{Single}: always one model. \emph{Cascade}: for sample index $k$, try cheap $\rightarrow$ mid
+$\rightarrow$ strong using each model's $k$-th sample, accept the first program that passes the \emph{original} (base) tests, and
+pay for every call made; if no tier passes, return the strongest model's program. Results are averaged over $k=1,\dots,5$.
+\emph{Oracle}: the cheapest model whose program is truly correct---an upper bound for routing over this fixed pool of candidates.
+The cascade's \emph{false-accept rate} is the share of all task--sample runs ($164\times5$ or $378\times5$) in which it returns a program
+that passes base tests but fails Plus tests. For a verifier applied to base-passing programs, the \emph{false-rejection rate} (FRR) is
+the share of correct programs it rejects, and the \emph{catch rate} is the share of wrong programs it rejects.
+
+\paragraph{Statistics.} Success is averaged over the five samples per task. Our primary inference is a task-clustered bootstrap
+(10{,}000 draws, resampling tasks with all their samples), since samples of one task are not independent; we additionally report
+paired sign-flip permutation tests on per-task differences and, as a secondary check, exact McNemar tests with Holm correction. McNemar tests
+treat the samples of a task as independent, which they are not, so we never rely on them alone. For
+families of related comparisons---the cross-vs.-self comparisons of each verifier type (six generator--verifier pairs per benchmark, two for the
+judge) and the six task-matched comparisons in \S\ref{sec:corr}---we also apply Holm's correction within each family and benchmark to
+two-sided bootstrap $p$-values, and state where a result does not survive it.
+
+\section{Cascades Reach Comparable Accuracy at a Fraction of the Cost}\label{sec:cascade}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/cost_accuracy.pdf}
+\caption{Accuracy vs.\ cost (log scale) with 95\% task-clustered bootstrap intervals, five samples per task.}
+\label{fig:cost}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{3}{c}{HumanEval+} & \multicolumn{3}{c}{MBPP+}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Strategy & Success (\%) & \$/1k & FA (\%) & Success (\%) & \$/1k & FA (\%)\\
+\midrule
+Gemini 2.5 Flash-Lite & 87.8 & 0.12 & -- & 77.2 & 0.07 & --\\
+GPT-4o-mini & 81.6 & 0.14 & -- & 73.6 & 0.04 & --\\
+Claude Haiku 4.5 & 89.1 & 1.62 & -- & 78.8 & 0.71 & --\\
+\textbf{Cascade (base tests)} & \textbf{91.1} & \textbf{0.26} & 6.0 & \textbf{80.4} & \textbf{0.15} & 15.1\\
+Cascade + self-consistency 3/5 & 90.2 & 1.37 & 6.7 & 81.2 & 0.93 & 14.0\\
+Cascade + self-consistency 5/5 & 90.9 & 2.27 & 5.5 & 81.7 & 1.32 & 11.4\\
+Oracle (fixed candidate pool) & 92.7 & 0.33 & -- & 83.3 & 0.25 & --\\
+\bottomrule
+\end{tabular}
+\caption{Main results (five samples per task). FA = cascade false-accept rate over all task--sample runs.}
+\label{tab:main}
+\end{table}
+
+Table~\ref{tab:main} and Figure~\ref{fig:cost} show that the cascade achieves comparable observed accuracy to always using
+Claude Haiku 4.5: $+2.0$ points on HumanEval+ (95\% CI $[-1.2, +5.2]$, $p=0.29$) and $+1.6$ on MBPP+ ($[-0.6, +3.9]$, $p=0.18$),
+with no statistically significant difference detected, at 6.2$\times$ and 4.6$\times$ lower cost. The lower CI bounds rule out
+accuracy losses larger than 1.2 and 0.6 points respectively at the 95\% level. No single model dominates: the oracle exceeds the
+best single model by 3.6 (HumanEval+) and 4.5 (MBPP+) points, so better routing over the same candidates has headroom.
+
+The original tests systematically overestimate correctness. Averaged over samples, pass rates drop from base to base+Plus by
+4.6--5.9 points on HumanEval+ (e.g.\ Haiku 4.5: 95.0\% $\rightarrow$ 89.1\%) and by 13.2--13.8 points on MBPP+
+(e.g.\ 92.6\% $\rightarrow$ 78.8\%). The cascade inherits this weakness: its false-accept rate is 6.0\% on HumanEval+ and
+15.1\% on MBPP+, i.e.\ larger on the benchmark whose original tests miss more bugs. Across two benchmarks this is only an
+association; \S\ref{sec:strength} tests it directly.
+
+\paragraph{Retries or model diversity?} A cascade makes extra attempts, so part of its gain could come from retrying rather than from
+switching models. Table~\ref{tab:retry} compares it with strategies that use the same accept-if-base-tests-pass rule but retry the same model
+with an independent sample. Retrying Gemini recovers much of the cascade's gain over Gemini alone at lower cost. On HumanEval+, five Gemini attempts reach 90.9\%,
+statistically indistinguishable from the cascade ($+0.2$ $[-1.1,+1.5]$) at \$0.18 instead of \$0.26 per 1k tasks, so on this benchmark the
+cascade's gain comes from extra attempts rather than from switching models. On MBPP+, Gemini plateaus at 78.9\% after three attempts and the
+cascade remains significantly more accurate than three, four or five Gemini attempts ($+1.5$ $[+0.3,+3.0]$), so switching models adds value
+there. The middle tier adds little accuracy over escalating directly from Gemini to Haiku 4.5 ($+0.6$ $[+0.1,+1.3]$ and $+0.4$ $[0.0,+1.0]$) but
+lowers cost by 19\% and 15\%, because GPT-4o-mini resolves some escalations cheaply.
+Retrying Haiku 4.5 adds at most 1.0 point at 10--27\% higher cost.
+
+\begin{table}[t]
+\centering\footnotesize
+\resizebox{\linewidth}{!}{\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{3}{c}{HumanEval+} & \multicolumn{3}{c}{MBPP+}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Strategy & Succ.\ & \$/1k & Cascade $-$ this & Succ.\ & \$/1k & Cascade $-$ this\\
+\midrule
+Gemini & 87.8 & 0.12 & $+3.3$ [$+1.7$, $+5.2$] & 77.2 & 0.07 & $+3.2$ [$+1.9$, $+4.8$]\\
+Gemini $\times$2 & 89.4 & 0.14 & $+1.7$ [$+0.5$, $+3.2$] & 78.5 & 0.08 & $+1.9$ [$+0.6$, $+3.4$]\\
+Gemini $\times$3 & 90.2 & 0.15 & $+0.9$ [$-0.2$, $+2.1$] & 78.9 & 0.09 & $+1.5$ [$+0.3$, $+3.0$]\\
+Gemini $\times$4 & 90.6 & 0.16 & $+0.5$ [$-0.7$, $+1.7$] & 78.9 & 0.10 & $+1.5$ [$+0.3$, $+3.0$]\\
+Gemini $\times$5 & 90.9 & 0.18 & $+0.2$ [$-1.1$, $+1.5$] & 78.9 & 0.10 & $+1.5$ [$+0.3$, $+3.0$]\\
+Gemini $\rightarrow$ Haiku & 90.5 & 0.32 & $+0.6$ [$+0.1$, $+1.3$] & 80.0 & 0.18 & $+0.4$ [$0.0$, $+1.0$]\\
+Gemini $\times$2 $\rightarrow$ Haiku & 90.9 & 0.30 & $+0.2$ [$-0.2$, $+0.9$] & 80.3 & 0.17 & $+0.2$ [$-0.3$, $+0.7$]\\
+\textbf{Cascade} (Gemini $\rightarrow$ GPT-4o-mini $\rightarrow$ Haiku) & \textbf{91.1} & 0.26 & -- & \textbf{80.4} & 0.15 & --\\
+Haiku & 89.1 & 1.62 & $+2.0$ [$-1.2$, $+5.2$] & 78.8 & 0.71 & $+1.6$ [$-0.6$, $+3.9$]\\
+Haiku $\times$2 & 89.9 & 1.78 & $+1.2$ [$-1.8$, $+4.5$] & 79.4 & 0.81 & $+1.0$ [$-1.3$, $+3.3$]\\
+Haiku $\times$3 & 90.1 & 1.92 & $+1.0$ [$-2.2$, $+4.1$] & 79.5 & 0.90 & $+0.9$ [$-1.3$, $+3.2$]\\
+\bottomrule
+\end{tabular}}
+\caption{Retry baselines from the same generations (five samples per task). Each strategy accepts the first program that passes the base tests
+and pays for every call; ``$\times n$'' retries the same model with an independent sample (attempt $j$ of run $k$ uses sample $k{+}j \bmod 5$).
+Last column: paired cascade $-$ strategy, points, task-clustered 95\% CI.}
+\label{tab:retry}
+\end{table}
+
+\paragraph{Greedy decoding.} To check that these conclusions do not depend on sampling, we repeated generation once per task at temperature 0
+for all three models. Success is 86.0 / 82.9 / 89.6\% (Gemini / GPT-4o-mini / Haiku 4.5) on HumanEval+ and 78.8 / 74.1 / 78.0\% on MBPP+. The cascade
+reaches 90.2\% and 81.7\% at 6.4$\times$ and 4.5$\times$ lower cost than Haiku 4.5 (\$0.25 vs.\ \$1.59 and \$0.15 vs.\ \$0.68 per 1k tasks). Its
+difference from Haiku 4.5 is $+0.6$ $[-3.0,+4.3]$ on HumanEval+ and a significant $+3.7$ $[+0.8,+6.6]$ on MBPP+ (task-clustered bootstrap over
+one greedy run). Under greedy decoding Gemini, not Haiku 4.5, is the most accurate single model on MBPP+; the cascade also significantly
+exceeds it ($+2.9$ $[+1.3,+4.8]$; HumanEval+: $+4.3$ $[+1.2,+7.3]$). Its false-accept rate is again higher on the benchmark with weaker tests (6.7\% and 13.5\%). The sampled results are therefore not an
+artefact of temperature, and if anything understate the cascade on MBPP+.
+
+\paragraph{Latency and stability.} Table~\ref{tab:ops} reports operational metrics from the same runs. Latency is the wall-clock time of
+each successful API call (retry back-off excluded), measured through OpenRouter from one client with six concurrent requests, so it reflects
+provider conditions in November 2026 rather than a controlled latency benchmark. The cascade's tiers run sequentially, so we \emph{reconstruct} its latency as the sum of the measured latencies of the calls it makes plus
+local base-test execution (0.19\,s per check); we did not measure end-to-end cascade latency directly. Because Gemini answers 92\% (HumanEval+) and 91\% (MBPP+)
+of runs on its own, the cascade averages only 1.13--1.15 model calls per task, and its \emph{median} latency is lower than Haiku 4.5's
+(1.04 vs.\ 1.32\,s and 0.80 vs.\ 1.00\,s). Its tail is worse: escalated runs pay for two or three sequential calls, raising the 90th percentile
+to 3.2--3.3\,s (Haiku: 2.1--2.4\,s), and the cheap tier showed occasional provider-side stalls (on MBPP+, 55 of 1{,}890 Gemini calls took
+over 30\,s), which also inflate the cascade's mean. Run-to-run stability is similar across strategies: success varies across the five runs with
+a standard deviation of 0.7--1.4 points. Individual tasks are less stable: 9\% of tasks flip between correct and incorrect across runs for the
+cascade, versus 5--7\% for Haiku 4.5 and 10--15\% for the cheaper models alone. No generation in the final data is empty.
+
+\begin{table}[t]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+& \multicolumn{4}{c}{HumanEval+} & \multicolumn{4}{c}{MBPP+}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Strategy & Median / p90 (s) & Mean (s) & Run SD & Flip (\%) & Median / p90 (s) & Mean (s) & Run SD & Flip (\%)\\
+\midrule
+Gemini 2.5 Flash-Lite & 0.84 / 1.56 & 1.26 & 1.14 & 14.6 & 0.60 / 1.20 & 2.37 & 1.22 & 11.4\\
+GPT-4o-mini & 3.03 / 5.26 & 3.75 & 1.00 & 14.6 & 1.02 / 2.06 & 2.22 & 0.82 & 10.1\\
+Claude Haiku 4.5 & 1.32 / 2.40 & 1.57 & 0.80 & 4.9 & 1.00 / 2.12 & 2.38 & 0.65 & 6.6\\
+Cascade (base tests) & 1.04 / 3.30 & 1.90 & 0.92 & 9.2 & 0.80 / 3.15 & 3.08 & 1.39 & 9.0\\
+\bottomrule
+\end{tabular}}
+\caption{Latency per task (cascade: sequential calls plus base-test checks) and stability over five independent runs. Run SD = standard
+deviation of success (points) across runs; Flip = share of tasks that are correct in some runs and incorrect in others.}
+\label{tab:ops}
+\end{table}
+
+\section{A Controlled Test of Verifier Strength}\label{sec:strength}
+To isolate verifier strength from everything else, we hold the tasks, the candidate programs (the same five samples per model) and the
+final evaluation tests fixed, and vary only the tests the cascade uses to decide. We re-ran every program on every base and Plus test with
+the official EvalPlus checker, recording per-test outcomes; the resulting full-Plus verdicts match the original evaluation for 8{,}129 of
+8{,}130 programs, after re-running 11 programs affected by timing noise with no parallelism. The checker catches a failing test and continues
+with the next, but if the whole run is killed by its overall time limit, tests not yet reached are recorded as failed. Such an unreached test
+could fall in the verification pool while the failure that stopped the run is in the held-out half, coupling the two. This affected 16
+base-passing programs (3 on HumanEval+, 13 on MBPP+); we re-ran each of them with every Plus test in its own process and use those
+independent outcomes. All 16 programs remain wrong, and results change by at most 0.1 points. Splits are made by test position; because a few tasks repeat an input
+value, the same input falls in both halves in 0.9\% (HumanEval+) and 2.7\% (MBPP+) of task--split pairs. Removing such duplicates from the pool
+leaves every result unchanged. For each task we randomly split the Plus tests into a held-out half used only for evaluation (ground truth: base + held-out
+tests) and a verification pool. The cascade's verifier uses the base tests plus a growing random prefix of the pool (0, 1, 2, 5, 10, 25, 50
+or 100\% of it). We repeat this over 20 random splits. A run is a \emph{false accept} if the program the cascade returns passes its
+verifier (base tests plus the selected pool tests) but fails the held-out ground truth; when no tier passes, the cascade returns Haiku 4.5's
+program, which counts as wrong if it fails the ground truth but not as a false accept. For inference, each task's outcomes are first averaged over
+its 20 splits and five samples, and the bootstrap then resamples tasks, so repeated splits of the same task are never treated as independent.
+Reported costs are API costs only; the cost of obtaining the extra tests and the time to execute them are not included.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/test_strength.pdf}
+\caption{Controlled verifier strength. The verifier uses base tests plus a random subset of Plus tests; evaluation uses a disjoint held-out
+half of the Plus tests (20 random splits, 95\% task-clustered intervals). Left: cascade false accepts. Right: cascade success vs.\ always
+using Claude Haiku 4.5 (dashed). Intervals in the right panel are unpaired; paired differences are given in the text.}
+\label{fig:strength}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\resizebox{\linewidth}{!}{\begin{tabular}{lcccccccc}
+\toprule
+& \multicolumn{4}{c}{HumanEval+ (9.6 base tests/task)} & \multicolumn{4}{c}{MBPP+ (3.1 base tests/task)}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Verifier & Extra tests & FA (\%) & Fallback (\%) & Success (\%) & Extra tests & FA (\%) & Fallback (\%) & Success (\%)\\
+\midrule
+Base tests only & 0 & 5.0 [2.6, 7.7] & 2.9 & 92.1 & 0 & 14.1 [11.0, 17.4] & 4.5 & 81.4\\
++ 1\% of pool & 3.8 & 3.8 [1.8, 6.0] & 3.2 & 93.1 & 1.0 & 9.2 [7.0, 11.5] & 8.5 & 82.2\\
++ 5\% of pool & 18.7 & 3.1 [1.3, 5.1] & 3.5 & 93.5 & 3.0 & 6.2 [4.4, 8.1] & 10.8 & 83.0\\
++ 10\% of pool & 37.4 & 2.7 [1.1, 4.7] & 3.8 & 93.6 & 5.2 & 4.6 [3.2, 6.2] & 12.0 & 83.5\\
++ 25\% of pool & 93.5 & 2.1 [0.9, 3.7] & 4.3 & 93.7 & 13.3 & 2.6 [1.6, 3.7] & 13.6 & 84.0\\
++ 100\% of pool & 374.3 & 1.1 [0.3, 2.2] & 5.5 & 94.0 & 53.0 & 1.0 [0.4, 1.6] & 15.2 & 84.4\\
+\midrule
+Haiku 4.5 alone & -- & -- & -- & 90.2 & -- & -- & -- & 80.0\\
+\bottomrule
+\end{tabular}}
+\caption{Cascade under increasing verifier strength (mean extra tests per task; held-out evaluation; 20 splits). FA = false-accept rate over all
+task--sample runs; Fallback = share of runs in which no tier passes the verifier and Haiku 4.5's unverified program is returned. Absolute rates differ slightly from Table~\ref{tab:main} because ground truth uses half of the Plus tests.}
+\label{tab:strength}
+\end{table}
+
+\paragraph{False accepts fall steadily with verifier strength.} Figure~\ref{fig:strength} and Table~\ref{tab:strength} show a monotone
+dose--response on both benchmarks. On MBPP+, whose base verifier has only about three tests per task, a single additional test cuts false
+accepts from 14.1\% to 9.2\%, about three cut them to 6.2\%, and the full pool reduces them to 1.0\% (paired difference $-13.1$ points,
+$[-16.3,-10.1]$). On HumanEval+, whose base verifier is stronger, false accepts fall from 5.0\% to 1.1\% ($-3.8$, $[-6.3,-1.8]$). Success
+rises by 1.9 ($[+0.6,+3.6]$) and 3.0 ($[+1.8,+4.4]$) points, and cost rises modestly (HumanEval+: \$0.26 $\rightarrow$ \$0.33 per 1k tasks;
+MBPP+: \$0.15 $\rightarrow$ \$0.27), because fewer wrong programs are accepted at the cheap tiers.
+
+\paragraph{Most avoided false accepts become detected failures, not correct answers.} When no tier passes the stronger verifier, the cascade
+falls back to Haiku 4.5's program, which is almost always wrong (wrong in 89--100\% of fallback runs). From the base verifier to the full pool,
+fallbacks rise from 4.5\% to 15.2\% of runs on MBPP+ ($+10.7$ $[+7.8,+13.7]$) and from 2.9\% to 5.5\% on HumanEval+ ($+2.5$ $[+0.8,+4.7]$), so the
+total share of wrong outputs falls only from 18.6\% to 15.6\% (MBPP+) and from 7.9\% to 6.0\% (HumanEval+)---exactly the accuracy gains above.
+What changes most is \emph{which} errors are visible: with the full pool, 98.8\% of the programs the cascade accepts are correct on both benchmarks
+(base verifier: 85.3\% and 94.9\%), covering 84.8\% (MBPP+) and 94.5\% (HumanEval+) of runs, and the remaining runs are known to be unverified.
+A deployed cascade can flag or abstain on those runs instead of returning them as ordinary answers. Stronger tests therefore mainly turn silent
+errors into detected ones, and improve end-to-end accuracy modestly.
+
+\paragraph{With a slightly stronger verifier, the cascade beats the strongest model.} Against the same held-out ground truth, the base-test
+cascade is not significantly more accurate than Haiku 4.5 ($+1.9$ $[-1.0,+5.0]$ and $+1.5$ $[-0.6,+3.7]$), matching \S\ref{sec:cascade}. With
+5\% of the pool (about 19 extra tests per task on HumanEval+ and 3 on MBPP+), it is significantly more accurate on both benchmarks ($+3.3$
+$[+0.8,+6.1]$ and $+3.1$ $[+1.3,+5.0]$) at 5.9$\times$ and 3.2$\times$ lower cost; with the full pool the margin is $+3.8$ $[+1.5,+6.4]$ and $+4.5$
+$[+2.8,+6.4]$ at 4.9$\times$ and 2.6$\times$ lower cost.
+
+These extra tests come with correct expected outputs, which EvalPlus derives from reference solutions; a deployed system would need another
+source of such tests (specifications, property checks, or trusted reference behaviour). The experiment therefore shows how much verifier
+strength is worth, not that it is free: the cascade's weak point is the verifier, and even a few correct tests recover most of the loss.
+
+\section{Self-Consistency Does Not Repair False Accepts}\label{sec:consistency}
+A natural fix is to require agreement among several samples \citep{wang2023selfconsistency,yue2024mot}. We sample five
+programs per model, keep those that pass base tests, and group programs with identical \emph{behaviour}---identical outputs
+(including exception types) on the base inputs plus type-aware mutations of them (about 35 inputs per task; no Plus inputs and
+no expected outputs are used). The cascade accepts a tier only if the largest group has at least $\tau$ members. At each tier all five samples
+are drawn and paid for; programs that fail base tests are discarded; ties between equally large groups go to the group containing the
+lowest sample index, and that group's lowest-index program is returned. If no tier reaches $\tau$, the cascade returns the program from Haiku 4.5's
+largest group of base-passing programs (or its first sample if none passes base tests), which is not counted as a false accept. This yields one decision per task, compared with the base-test cascade by the paired
+per-task tests of \S\ref{sec:setup}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.48\linewidth]{figures/consistency_tradeoff.pdf}
+\caption{Self-consistency thresholds $\tau\in\{2,\dots,5\}$: cost vs.\ false accepts.}
+\label{fig:consistency}
+\end{figure}
+
+On HumanEval+, self-consistency does not significantly reduce false accepts at any threshold ($\tau{=}3$: $+0.7$ points; $\tau{=}5$:
+$-0.5$; both n.s.) while costing 5--9$\times$ more (Figure~\ref{fig:consistency}). On MBPP+, full agreement ($\tau{=}5$)
+lowers false accepts by 3.7 points ($[-5.6,-2.0]$, $p<0.0001$), but at \$1.32 per 1k tasks---more than using Claude Haiku
+4.5 alone. Majority agreement ($\tau{=}3$) is not significant ($-1.1$, $p=0.10$).
+
+\section{Errors Are Correlated Within a Model}\label{sec:corr}
+Why does agreement among a model's own samples fail to flag errors? We measure error dependence directly. For a model pair $(A,B)$,
+or a model with itself, we form sample pairs within each task: all 20 ordered pairs of distinct samples for a model with itself, and all
+25 sample pairs for two models. Pooling pairs over tasks, we report the directional probability $P(E_B\mid E_A)$ that $B$'s program is
+wrong given that $A$'s is wrong, and---over pairs in which both are wrong---the share that produce \emph{identical wrong behaviour} on the
+probe inputs of \S\ref{sec:consistency}.
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llccc}
+\toprule
+& Pair $A$--$B$ & $P(E_B\mid E_A)$ & $P(E_A\mid E_B)$ & Same wrong behaviour\\
+\midrule
+\multirow{6}{*}{\rotatebox{90}{HumanEval+}}
+& Gemini, within & 72.0 [59.0, 81.7] & = & 56.3 [37.7, 74.8]\\
+& GPT-4o-mini, within & 80.5 [72.1, 87.3] & = & 77.4 [65.9, 87.8]\\
+& Haiku, within & 88.8 [78.9, 95.7] & = & 79.7 [60.6, 96.2]\\
+& Gemini--GPT-4o-mini & 74.0 [58.5, 85.6] & 49.0 [34.4, 62.8] & 48.6 [28.6, 68.4]\\
+& Gemini--Haiku & 57.4 [38.0, 73.8] & 64.5 [45.0, 81.4] & 31.4 [12.5, 53.2]\\
+& GPT-4o-mini--Haiku & 42.3 [26.5, 57.7] & 71.7 [52.5, 88.4] & 31.7 [10.6, 54.5]\\
+\midrule
+\multirow{6}{*}{\rotatebox{90}{\tiny MBPP+}}
+& Gemini, within & 87.5 [83.2, 91.0] & = & 72.5 [64.4, 80.2]\\
+& GPT-4o-mini, within & 90.2 [86.9, 93.1] & = & 74.3 [67.2, 81.0]\\
+& Haiku, within & 91.9 [88.3, 94.9] & = & 80.5 [73.4, 87.1]\\
+& Gemini--GPT-4o-mini & 81.3 [74.6, 87.5] & 70.3 [62.1, 77.6] & 53.9 [43.6, 64.0]\\
+& Gemini--Haiku & 74.7 [66.8, 81.8] & 80.5 [72.9, 87.1] & 58.7 [48.3, 68.6]\\
+& GPT-4o-mini--Haiku & 66.3 [57.6, 74.2] & 82.7 [75.0, 89.4] & 54.4 [43.9, 64.6]\\
+\bottomrule
+\end{tabular}
+\caption{Error dependence (\%, task-clustered 95\% CIs). Within-model pairs use distinct samples of the same model and are symmetric.}
+\label{tab:corr}
+\end{table}
+
+Errors co-occur far more often than independence predicts (joint error rates are 3.1--8.2$\times$ the product of marginal error
+rates), and more strongly within a model than across models (Table~\ref{tab:corr}). Most importantly, when two programs from the
+same model are both wrong, they are wrong \emph{in the same way} 72--81\% of the time on MBPP+ (56--80\% on HumanEval+), versus
+54--59\% (31--49\%) for programs from different models.
+
+\paragraph{Task-matched control.} Different models may fail on different kinds of tasks, so we repeat the comparison only on tasks where
+both a within-model wrong pair (model $m$) and a cross-model wrong pair ($m$ with another model) exist, computing each task's rate
+separately and weighting tasks equally. On MBPP+ (74--80 tasks per comparison), the within-model identical-wrong rate exceeds the cross-model
+rate in all six comparisons by 14--26 points, all with CIs excluding zero. On HumanEval+ (14--22 tasks), the difference is positive in all
+six and significant in the four involving GPT-4o-mini or Haiku 4.5 as $m$ ($+28$ to $+52$ points), but not for Gemini ($+5.5$ and $+12.3$).
+All ten significant comparisons remain significant after Holm correction.
+
+Agreement among a model's own samples therefore frequently reflects shared behavioural failure modes rather than correctness. We measure
+behaviour on about 35 probe inputs, not the models' reasoning; two programs that agree on these inputs may still differ elsewhere.
+Cross-model errors are also correlated, consistent with \citet{kim2025correlated}, but less so. Binary co-failure with five samples per task
+is largely explained by task difficulty; the identical-wrong-behaviour measure is the more direct evidence of a shared failure mode.
+
+\section{Cross-Model Verification}\label{sec:cross}
+If errors are correlated within a model, the same check run by a \emph{different} model should catch more of them. We test this on
+programs that already pass base tests, using three verifiers with thresholds fixed in advance: \textbf{behavioural agreement} (the
+program's behaviour equals another sample of the same model vs.\ the same-index sample of another model); \textbf{model-written tests}
+(pass $\geq$80\% of ten assertions written from the specification alone); and an \textbf{LLM judge} (reads specification and code,
+answers CORRECT/INCORRECT, temperature 0). Because a verifier that rejects more programs trivially catches more errors, we report
+Youden's $J$ = catch rate $-$ FRR (in points; a random rejecter has $J{=}0$), with task-clustered CIs for $\Delta J = J_{\text{cross}}-J_{\text{self}}$,
+and \emph{rejection precision}, the share of rejected programs that are actually wrong. A random rejecter's rejection precision equals the base
+rate of wrong programs (for Gemini: 5.0\% on HumanEval+, 14.9\% on MBPP+).
+
+\paragraph{All generator--verifier pairs (behavioural agreement).} Tables~\ref{tab:matrix} and~\ref{tab:dj} evaluate agreement for every generator
+and verifier model. In all six cross-model pairs, agreement with a different model catches 3--12$\times$ more errors than agreement among the
+generator's own samples, and has higher observed $J$ on both benchmarks. The improvement in $J$ is significant in five of six pairs on MBPP+ (the
+exception, Gemini$\rightarrow$Haiku, has CI $[-0.4,+19.9]$) and in two of six on HumanEval+ (both with Haiku 4.5 as generator), where only
+38--48 wrong programs per generator are available. All seven remain significant after Holm correction within each benchmark.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{3}{c}{HumanEval+: verifier} & \multicolumn{3}{c}{MBPP+: verifier}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Generator & Gemini & GPT-4o-mini & Haiku & Gemini & GPT-4o-mini & Haiku\\
+\midrule
+Gemini & \textit{7.9 / 5.3} & 52.6 / 30.3 & 36.8 / 21.7 & \textit{11.4 / 9.1} & 42.7 / 23.6 & 34.5 / 18.4\\
+GPT-4o-mini & 46.2 / 29.3 & \textit{5.1 / 1.7} & 41.0 / 24.7 & 39.4 / 23.8 & \textit{4.4 / 2.7} & 35.3 / 24.3\\
+Haiku & 62.5 / 46.9 & 75.0 / 53.1 & \textit{6.3 / 5.2} & 38.1 / 20.6 & 41.5 / 25.2 & \textit{7.7 / 6.6}\\
+\bottomrule
+\end{tabular}
+\caption{Behavioural agreement as a verifier: catch rate (\% of the generator's wrong-but-base-passing programs rejected) / Youden's $J$ (points).
+Diagonal (italic) = self-agreement among the generator's own samples. Wrong programs per generator: HumanEval+ 38--48, MBPP+ 249--260.}
+\label{tab:matrix}
+\end{table}
+
+\begin{table}[t]
+\centering\footnotesize
+\resizebox{\linewidth}{!}{\begin{tabular}{lcccc}
+\toprule
+& \multicolumn{2}{c}{HumanEval+} & \multicolumn{2}{c}{MBPP+}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Generator $\rightarrow$ verifier & $\Delta J$ [95\% CI] & Rej.\ prec.\ self / cross & $\Delta J$ [95\% CI] & Rej.\ prec.\ self / cross\\
+\midrule
+Gemini $\rightarrow$ GPT-4o-mini & $+25.0$ [$-3.6$, $+50.5$] & 13.6 / 11.0 & $\mathbf{+14.4}$ [$+4.3$, $+24.8$] & 46.8 / 28.0\\
+Gemini $\rightarrow$ Haiku & $+16.4$ [$-9.2$, $+41.1$] & 13.6 / 11.4 & $+9.3$ [$-0.4$, $+19.9$] & 46.8 / 27.2\\
+GPT-4o-mini $\rightarrow$ Gemini & $+27.6$ [$-2.0$, $+59.0$] & 8.0 / 13.7 & $\mathbf{+21.1}$ [$+9.7$, $+33.6$] & 31.4 / 31.1\\
+GPT-4o-mini $\rightarrow$ Haiku & $+23.0$ [$-7.1$, $+53.3$] & 8.0 / 12.8 & $\mathbf{+21.6}$ [$+10.7$, $+33.3$] & 31.4 / 36.5\\
+Haiku $\rightarrow$ Gemini & $\mathbf{+41.7}$ [$+12.9$, $+69.7$] & 27.3 / 20.8 & $\mathbf{+14.1}$ [$+4.0$, $+25.0$] & 54.1 / 27.6\\
+Haiku $\rightarrow$ GPT-4o-mini & $\mathbf{+48.0}$ [$+17.7$, $+74.9$] & 27.3 / 18.4 & $\mathbf{+18.7}$ [$+8.1$, $+29.6$] & 54.1 / 30.8\\
+\bottomrule
+\end{tabular}}
+\caption{Behavioural agreement, cross vs.\ self: $\Delta J$ (points; bold = CI excludes 0, all also significant after Holm correction) and rejection precision (\% of rejected programs that are wrong).}
+\label{tab:dj}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/cross_vs_self.pdf}
+\caption{Share of Gemini's wrong-but-base-passing programs rejected by each verifier, self vs.\ cross. Stars: significant under both a
+task-clustered bootstrap CI excluding zero and a Holm-corrected McNemar test (*** $p<0.001$). Raw catch rates do not account for
+false rejections; see Table~\ref{tab:cross} for $J$.}
+\label{fig:cross}
+\end{figure}
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\linewidth}{!}{\begin{tabular}{llcccccc}
+\toprule
+& Verifier & Catch s / c & $\Delta$ catch [95\% CI] & FRR s / c & $J$ s / c & $\Delta J$ [95\% CI] & Rej.\ prec.\ s / c\\
+\midrule
+\multirow{3}{*}{\rotatebox{90}{\scriptsize HE+}}
+& Agreement & 7.9 / 52.6 & $+44.7$ [$+17.2$, $+68.8$] & 2.6 / 22.4 & 5.3 / 30.3 & $+25.0$ [$-3.6$, $+50.5$] & 13.6 / 11.0\\
+& Judge & 31.6 / 73.7 & $+42.1$ [$+25.6$, $+60.0$] & 7.4 / 46.0 & 24.2 / 27.7 & $+3.5$ [$-15.0$, $+23.0$] & 18.5 / 7.8\\
+& Tests & 2.6 / 5.3 & $+2.6$ [$0.0$, $+9.3$] & 17.6 / 28.5 & $-15.0$ / $-23.2$ & $-8.2$ [$-16.5$, $+1.1$] & 0.8 / 1.0\\
+\midrule
+\multirow{3}{*}{\rotatebox{90}{\tiny MBPP+}}
+& Agreement & 11.4 / 42.7 & $+31.4$ [$+21.7$, $+41.0$] & 2.3 / 19.2 & 9.1 / 23.6 & $\mathbf{+14.4}$ [$+4.3$, $+24.8$] & 46.8 / 28.0\\
+& Judge & 23.9 / 68.2 & $+44.3$ [$+33.8$, $+54.5$] & 8.5 / 53.7 & 15.4 / 14.5 & $-0.9$ [$-12.6$, $+10.6$] & 33.0 / 18.2\\
+& Tests & 20.8 / 30.2 & $+9.4$ [$-0.4$, $+20.2$] & 14.7 / 26.0 & 6.0 / 4.2 & $-1.9$ [$-13.0$, $+9.3$] & 19.8 / 16.8\\
+\bottomrule
+\end{tabular}}
+\caption{Self (s; Gemini) vs.\ cross (c; GPT-4o-mini) verification of Gemini's programs that pass base tests (HumanEval+: 758 programs, 38 wrong;
+MBPP+: 1{,}714 programs, 255 wrong). All values in \% or points. FRR = false-rejection rate (\% of correct programs rejected); $J$ = catch $-$ FRR;
+Rej.\ prec.\ = \% of rejected programs that are wrong.}
+\label{tab:cross}
+\end{table}
+
+\paragraph{Verifier types differ.} Table~\ref{tab:cross} compares the three verifiers for one pair (Gemini programs; Gemini vs.\ GPT-4o-mini as
+verifier); Tables~\ref{tab:tests} and~\ref{tab:judge} extend the test and judge verifiers to all generators. For behavioural agreement, the cross-model version
+has higher $J$ (significant on MBPP+, $+14.4$ $[+4.3,+24.8]$; not on HumanEval+, $+25.0$ $[-3.6,+50.5]$). The other two verifiers do not show this pattern.
+
+\emph{Model-written tests} carry little signal for any author: $J$ ranges from $-23$ to $+16$ points and is negative in seven of nine HumanEval+ cells
+and three of nine on MBPP+. The tests themselves are often wrong: run against the benchmarks' reference solutions, 10.0--17.9\% (HumanEval+)
+and 12.6--21.8\% (MBPP+) of assertions fail, depending on the author, so the test verifier would reject a \emph{correct} program on 12--34\% of
+tasks. Exact equality on floating-point values accounts for only 5--13\% of the failing assertions; most have wrong expected values. Tests from a different author are not consistently better than
+the generator's own. Of the twelve cross-vs.-self comparisons, none is significant on MBPP+, and the two significant ones on HumanEval+ point in opposite
+directions: Haiku 4.5's tests judge GPT-4o-mini's programs better than GPT-4o-mini's own tests ($\Delta J=+14.8$ $[+5.1,+23.0]$), while Gemini's tests
+judge Haiku 4.5's programs worse than Haiku 4.5's own ($-6.2$ $[-11.0,-1.4]$); neither survives Holm correction (both $p_{\text{Holm}}=0.06$).
+Whether the test author is the generator itself or a different model makes no consistent difference.
+
+\emph{LLM judges} behave very differently depending on which model judges, and hardly at all depending on whose program is judged.
+GPT-4o-mini is strict: it catches 68--85\% of wrong programs but rejects 44--56\% of correct ones, whoever wrote them. Gemini is lenient: it
+catches 18--36\% and rejects 7--9\%. Judging one's own programs is neither better nor worse: none of the four cross-vs.-self comparisons is
+significant (HumanEval+: $+3.5$ $[-15.0,+23.0]$ and $-14.3$ $[-48.1,+28.6]$; MBPP+: $-0.9$ $[-12.6,+10.6]$ and $+1.8$ $[-11.8,+16.2]$, for
+Gemini and GPT-4o-mini programs respectively), and the observed sign is inconsistent. We therefore find no evidence that a cross-model judge
+discriminates better. At the tested operating points, the cross-model judge's higher catch rate in Table~\ref{tab:cross} comes with a
+correspondingly higher false-rejection rate, consistent with a stricter judge rather than a more discriminating one. Haiku 4.5 was not
+run as a judge, for cost. Gemini's judge replies initially exceeded the 600-token limit before giving a verdict in 27\% of cases; we re-requested
+exactly those with a 1{,}500-token limit. Because temperature-0 decoding is not guaranteed to be deterministic, this is close to, but not
+necessarily identical to, using the larger limit for every request. The 4.2\% of Gemini replies that still
+gave no verdict count as rejections; GPT-4o-mini always gave one.
+
+\begin{table}[t]
+\centering\footnotesize
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{3}{c}{HumanEval+: test author} & \multicolumn{3}{c}{MBPP+: test author}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Generator & Gemini & GPT-4o-mini & Haiku & Gemini & GPT-4o-mini & Haiku\\
+\midrule
+Gemini & \textit{2.6 / $-$15.0} & 5.3 / $-$23.2 & 0.0 / $-$9.7 & \textit{20.8 / 6.0} & 30.2 / 4.2 & 6.7 / $-$4.0\\
+GPT-4o-mini & 7.7 / $-$10.1 & \textit{10.3 / $-$18.0} & 7.7 / $-$3.2 & 21.3 / 6.9 & \textit{29.7 / 6.8} & 7.6 / $-$1.6\\
+Haiku & 25.0 / 10.1 & 22.9 / $-$4.4 & \textit{25.0 / 16.2} & 23.5 / 8.6 & 35.8 / 11.4 & \textit{10.0 / $-$0.1}\\
+\bottomrule
+\end{tabular}
+\caption{Model-written tests as a verifier (accept if $\geq$80\% of ten tests pass): catch rate (\%) / Youden's $J$ (points). Diagonal (italic) = the
+generator's own tests.}
+\label{tab:tests}
+\end{table}
+
+\begin{table}[t]
+\centering\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+& \multicolumn{2}{c}{HumanEval+: judge} & \multicolumn{2}{c}{MBPP+: judge}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Generator & Gemini & GPT-4o-mini & Gemini & GPT-4o-mini\\
+\midrule
+Gemini & \textit{31.6 / 7.4 / 24.2} & 73.7 / 46.0 / 27.7 & \textit{23.9 / 8.5 / 15.4} & 68.2 / 53.7 / 14.5\\
+GPT-4o-mini & 35.9 / 9.3 / 26.6 & \textit{84.6 / 43.6 / 41.0} & 28.1 / 9.2 / 18.9 & \textit{70.3 / 53.1 / 17.2}\\
+Haiku & 31.2 / 7.7 / 23.6 & 79.2 / 45.8 / 33.3 & 18.1 / 8.6 / 9.5 & 68.1 / 56.2 / 11.9\\
+\bottomrule
+\end{tabular}
+\caption{LLM judge as a verifier: catch rate / FRR (\%) / Youden's $J$ (points). Diagonal (italic) = the generator judging its own programs.}
+\label{tab:judge}
+\end{table}
+
+\paragraph{Why no end-to-end gain.} Rejection precision explains the gap between detection and accuracy. Every behavioural verifier rejects wrong programs
+at above the base rate (Table~\ref{tab:dj}), but because errors are rare among base-passing programs, most rejections are of correct programs: for Gemini,
+89\% (HumanEval+) and 72\% (MBPP+) of programs rejected by cross-model agreement are correct, versus 86\% and 53\% for self-agreement. Cross-model checks
+improve $J$ by catching more errors, but they reject 11--45 points more correct programs. These are escalated to the mid tier, whose own base-test acceptance
+reintroduces false accepts. As a result, cascade accuracy with cross-model verification stays within 1.6 points of the base-test cascade (MBPP+:
+79.5--80.7\%; HumanEval+: 89.5--91.1\%) while costing 1.4--3.0$\times$ more.
+
+\section{Discussion and Limitations}
+\paragraph{Implications.} (i) Test-verified cascades are a strong default for code: they reach comparable accuracy to the strongest model at
+a fraction of its cost, although on HumanEval+ simply retrying the cheap model does as well. (ii) Their reliability depends heavily on verifier
+quality: in a controlled experiment, a few additional correct tests removed most false accepts---mostly by exposing errors as unverified
+fallbacks, which a system can flag---and turned parity with the strongest model into a significant advantage. Investment in test quality
+may therefore pay off more than investment in stronger models. (iii) Verifier \emph{independence} matters for behavioural checks: a model's errors repeat across its own samples,
+so self-agreement is weak evidence of correctness, consistent with \citet{kim2025correlated,verificationtrap2026,correlatedverifiers2026}.
+Model diversity is more informative than sample diversity for behavioural verification, but better error detection does not automatically
+improve the end-to-end system. (iv) Raw catch rates mislead; verifiers should be compared by measures such as $J$ and rejection precision. A
+promising design is selective escalation that combines cross-model behavioural disagreement with other calibrated signals at a fixed budget.
+
+\paragraph{Evaluation hygiene.} During earlier development of this system, a repair loop that executed candidate programs against the
+benchmark's own grading tests produced inflated HumanEval scores. Such leakage is easy to introduce in execution-feedback pipelines. All main cascade experiments here use only base tests for decisions and
+score on Plus tests. The controlled verifier-strength experiment (\S\ref{sec:strength}) deliberately gives the verifier a subset of Plus tests,
+always disjoint from the held-out subset used for scoring; each test is executed independently of the others where it matters (\S\ref{sec:strength}).
+
+\paragraph{Limitations.} We study three models from three providers and two function-level Python benchmarks, which may be contaminated in
+pretraining; a recent or held-out benchmark and repository-level tasks (e.g.\ SWE-bench, where our preliminary attempts produced no resolved
+instances) are needed for generality. The controlled verifier-strength experiment uses benchmark-provided tests with known expected outputs, which a deployed
+system may not have. Main results use temperature 0.7; greedy decoding was checked with a single run per task. Latency was measured through a single API aggregator from one location and includes provider-side variability. HumanEval+ has few wrong programs per generator (38--48),
+so its verifier comparisons are underpowered. Haiku 4.5 was not evaluated as an LLM judge. Identical behaviour
+is measured on about 35 probe inputs and does not establish identical reasoning. Like the official EvalPlus evaluator, we run a program's tests in
+one process, so a program that keeps state between calls could pass or fail a test depending on the tests before it. API decoding at
+temperature 0 is not fully deterministic, and responses were recorded once.
+
+\section{Conclusion}
+Test-verified cascades cut code-generation cost by 4.6--6.2$\times$ with no detectable accuracy loss, but accept wrong programs at a rate that
+tracks the weakness of their tests; in a controlled experiment, a few extra correct tests remove most false accepts, mostly by exposing them as detectable failures, and let the cascade
+significantly outperform the strongest model at 3--6$\times$ lower cost. For the three models and two benchmarks studied, errors are strongly correlated within a model---two wrong programs from the same model
+usually fail the same way on our probes---so self-consistency rarely catches them, while behavioural agreement with a different model catches several times more. Turning
+that signal into end-to-end gains requires verifiers with higher rejection precision; precise, independent verification is the key open problem for
+cost-efficient code generation.
+
+\paragraph{Reproducibility.} All main cascade experiments use only base tests for decisions; the controlled verifier-strength experiment
+uses a verification subset of Plus tests disjoint from its held-out evaluation subset. Scoring uses the official EvalPlus evaluator. Model
+identifiers, decoding settings and prompts are given in Appendix~\ref{app:prompts}. Input-mutation code, raw generations, evaluation logs, and analysis scripts (bootstrap, permutation and McNemar tests, figures) will be made
+available upon publication. Total API cost for all experiments was approximately \$8.
+
+\paragraph{Acknowledgements.} The author used AI assistants (Anthropic Claude) for help with code, experiment orchestration, and drafting; all
+experiments, results, and claims were checked by the author, who takes full responsibility for the content.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+\sloppy
+\section{Models, Decoding Settings and Prompts}\label{app:prompts}
+\paragraph{Models.} All calls went through OpenRouter (November 2026) with model identifiers
+\texttt{google/gemini-2.5-flash-lite}, \texttt{openai/gpt-4o-mini} and \texttt{anthropic/claude-haiku-4.5}. Costs are the billed costs reported by OpenRouter per call.
+
+\paragraph{Decoding.} Code generation: temperature 0.7 (greedy run: 0), at most 1{,}500 output tokens, five independent samples per task and
+model; the longest fenced code block of the reply (or the whole reply if there is none) is the program. Model-written tests: temperature 0, at most 1{,}200 output tokens;
+lines starting with \texttt{assert} are kept (at most 15; every author produced 10.0 per task on average and no task received none). A
+program passes the test verifier if at least 80\% of the assertions pass; an assertion that raises an exception or runs longer than 2\,s
+fails. LLM judge: temperature 0; the last \texttt{VERDICT:} line is parsed, and a reply without one counts as a rejection. Judge replies were
+first limited to 600 output tokens; replies cut off before the verdict line were re-requested with a limit of 1{,}500 tokens (\S\ref{sec:cross}). Temperature 0
+reduces but does not eliminate output variation, so this is not guaranteed to match a uniform 1{,}500-token limit.
+
+\paragraph{Generation prompt (HumanEval+).}
+\begin{quote}\small\ttfamily\raggedright
+Complete the following Python function. Return the complete function (including the signature and any imports it needs) in a single
+\textasciigrave\textasciigrave\textasciigrave python code block, with no tests.\\
+\{task prompt\}
+\end{quote}
+\paragraph{Generation prompt (MBPP+).}
+\begin{quote}\small\ttfamily\raggedright
+Solve the following problem in Python. Return only the complete solution (imports and the function `\{entry point\}') in a single
+\textasciigrave\textasciigrave\textasciigrave python code block, with no tests.\\
+\{task prompt\}
+\end{quote}
+\paragraph{Test-writing prompt.} The specification is the HumanEval+ prompt, or the MBPP+ prompt followed by the function name.
+\begin{quote}\small\ttfamily\raggedright
+Here is the specification of a Python function `\{entry point\}':\\
+\{specification\}\\
+Write 10 independent test assertions for it, one per line, each of the form\\
+assert \{entry point\}(...) == <expected>\\
+Cover typical cases AND tricky edge cases (empty inputs, boundaries, duplicates, negatives, ties, unusual types allowed by the spec). Make sure
+every expected value is exactly correct according to the specification. Do NOT write the function itself. Output only a
+\textasciigrave\textasciigrave\textasciigrave python code block.
+\end{quote}
+\paragraph{Judge prompt.}
+\begin{quote}\small\ttfamily\raggedright
+Specification:\\
+\{specification\}\\
+Candidate solution:\\
+\textasciigrave\textasciigrave\textasciigrave python \{program\} \textasciigrave\textasciigrave\textasciigrave\\
+Is this solution fully correct for ALL valid inputs allowed by the specification, including edge cases? Think briefly about possible
+failure cases, then end with exactly one line: VERDICT: CORRECT or VERDICT: INCORRECT
+\end{quote}
+
+\end{document}

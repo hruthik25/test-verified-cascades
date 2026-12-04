@@ -1,0 +1,98 @@
+{
+  "dataset": "mbpp",
+  "n_tasks": 378,
+  "samples": 5,
+  "verifiers": {
+    "base tests only (baseline)": {
+      "success": 0.8042328,
+      "success_95ci": [
+        0.76666667,
+        0.84021164
+      ],
+      "avg_cost_usd": 0.000154,
+      "false_accept_rate": 0.14497354,
+      "escalation_rate": 0.09312169,
+      "keeps_correct (TPR)": 1.0,
+      "lets_wrong_through (FPR)": 1.0,
+      "cheap_wrong_but_base_pass": 255
+    },
+    "agree \u2014 SELF (another Gemini sample)": {
+      "success": 0.80687831,
+      "success_95ci": [
+        0.76931217,
+        0.84338624
+      ],
+      "avg_cost_usd": 0.000401,
+      "false_accept_rate": 0.13809524,
+      "escalation_rate": 0.12592593,
+      "keeps_correct (TPR)": 0.97738177,
+      "lets_wrong_through (FPR)": 0.88627451,
+      "cheap_wrong_but_base_pass": 255
+    },
+    "agree \u2014 CROSS (GPT-4o-mini sample)": {
+      "success": 0.7994709,
+      "success_95ci": [
+        0.76137566,
+        0.83597884
+      ],
+      "avg_cost_usd": 0.000281,
+      "false_accept_rate": 0.12910053,
+      "escalation_rate": 0.2989418,
+      "keeps_correct (TPR)": 0.80808773,
+      "lets_wrong_through (FPR)": 0.57254902,
+      "cheap_wrong_but_base_pass": 255
+    },
+    "tests \u226580% \u2014 SELF (Gemini-written)": {
+      "success": 0.8021164,
+      "success_95ci": [
+        0.76507937,
+        0.83756614
+      ],
+      "avg_cost_usd": 0.0002215,
+      "false_accept_rate": 0.13703704,
+      "escalation_rate": 0.23492063,
+      "keeps_correct (TPR)": 0.85263879,
+      "lets_wrong_through (FPR)": 0.79215686,
+      "cheap_wrong_but_base_pass": 255
+    },
+    "tests \u226580% \u2014 CROSS (GPT-4o-mini-written)": {
+      "success": 0.7968254,
+      "success_95ci": [
+        0.75820106,
+        0.83333333
+      ],
+      "avg_cost_usd": 0.0002533,
+      "false_accept_rate": 0.13756614,
+      "escalation_rate": 0.33492063,
+      "keeps_correct (TPR)": 0.73954764,
+      "lets_wrong_through (FPR)": 0.69803922,
+      "cheap_wrong_but_base_pass": 255
+    },
+    "judge \u2014 SELF (Gemini)": {
+      "success": 0.8,
+      "success_95ci": [
+        0.76349206,
+        0.83544974
+      ],
+      "avg_cost_usd": 0.0004546,
+      "false_accept_rate": 0.14021164,
+      "escalation_rate": 0.19100529,
+      "keeps_correct (TPR)": 0.91501028,
+      "lets_wrong_through (FPR)": 0.76078431,
+      "cheap_wrong_but_base_pass": 255
+    },
+    "judge \u2014 CROSS (GPT-4o-mini)": {
+      "success": 0.79470899,
+      "success_95ci": [
+        0.75714286,
+        0.83121693
+      ],
+      "avg_cost_usd": 0.0003605,
+      "false_accept_rate": 0.13756614,
+      "escalation_rate": 0.6,
+      "keeps_correct (TPR)": 0.46264565,
+      "lets_wrong_through (FPR)": 0.31764706,
+      "cheap_wrong_but_base_pass": 255
+    }
+  }
+}

@@ -1,0 +1,6 @@
+# Reproduction of "When Do Test-Verified LLM Cascades Fail?" — exact versions used
+evalplus==0.3.1
+numpy==2.4.4
+scipy==1.17.1
+matplotlib==3.11.2
+requests==2.34.2

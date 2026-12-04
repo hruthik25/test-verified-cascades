@@ -1,0 +1,402 @@
+{
+  "humaneval": {
+    "tests_3x3": {
+      "Gemini\u2192Gemini": {
+        "self": true,
+        "catch": 0.02631579,
+        "frr": 0.17638889,
+        "J": -0.1500731,
+        "rej_prec": 0.0078125,
+        "n_wrong": 38
+      },
+      "Gemini\u2192GPT-4o-mini": {
+        "self": false,
+        "catch": 0.05263158,
+        "frr": 0.28472222,
+        "J": -0.23209064,
+        "rej_prec": 0.00966184,
+        "n_wrong": 38,
+        "dJ_vs_self": [
+          -0.08201754,
+          -0.16475645,
+          0.0114549
+        ]
+      },
+      "Gemini\u2192Haiku": {
+        "self": false,
+        "catch": 0.0,
+        "frr": 0.09722222,
+        "J": -0.09722222,
+        "rej_prec": 0.0,
+        "n_wrong": 38,
+        "dJ_vs_self": [
+          0.05285088,
+          -0.03383459,
+          0.11690141
+        ]
+      },
+      "GPT-4o-mini\u2192Gemini": {
+        "self": false,
+        "catch": 0.07692308,
+        "frr": 0.17787743,
+        "J": -0.10095435,
+        "rej_prec": 0.02459016,
+        "n_wrong": 39,
+        "dJ_vs_self": [
+          0.07899276,
+          -0.01484306,
+          0.15931721
+        ]
+      },
+      "GPT-4o-mini\u2192GPT-4o-mini": {
+        "self": true,
+        "catch": 0.1025641,
+        "frr": 0.28251121,
+        "J": -0.17994711,
+        "rej_prec": 0.02072539,
+        "n_wrong": 39
+      },
+      "GPT-4o-mini\u2192Haiku": {
+        "self": false,
+        "catch": 0.07692308,
+        "frr": 0.10911809,
+        "J": -0.03219501,
+        "rej_prec": 0.03947368,
+        "n_wrong": 39,
+        "dJ_vs_self": [
+          0.1477521,
+          0.05063564,
+          0.22960725
+        ]
+      },
+      "Haiku\u2192Gemini": {
+        "self": false,
+        "catch": 0.25,
+        "frr": 0.14911081,
+        "J": 0.10088919,
+        "rej_prec": 0.09917355,
+        "n_wrong": 48,
+        "dJ_vs_self": [
+          -0.06155951,
+          -0.11049724,
+          -0.01398601
+        ]
+      },
+      "Haiku\u2192GPT-4o-mini": {
+        "self": false,
+        "catch": 0.22916667,
+        "frr": 0.27359781,
+        "J": -0.04443114,
+        "rej_prec": 0.0521327,
+        "n_wrong": 48,
+        "dJ_vs_self": [
+          -0.20687984,
+          -0.49320926,
+          0.07057484
+        ]
+      },
+      "Haiku\u2192Haiku": {
+        "self": true,
+        "catch": 0.25,
+        "frr": 0.0875513,
+        "J": 0.1624487,
+        "rej_prec": 0.15789474,
+        "n_wrong": 48
+      }
+    },
+    "judge_3x2": {
+      "Gemini\u2192Gemini": {
+        "self": true,
+        "catch": 0.31578947,
+        "frr": 0.07361111,
+        "J": 0.24217836,
+        "rej_prec": 0.18461538,
+        "n_wrong": 38
+      },
+      "Gemini\u2192GPT-4o-mini": {
+        "self": false,
+        "catch": 0.73684211,
+        "frr": 0.45972222,
+        "J": 0.27711988,
+        "rej_prec": 0.07799443,
+        "n_wrong": 38,
+        "dJ_vs_self": [
+          0.03494152,
+          -0.14996005,
+          0.22976268
+        ]
+      },
+      "GPT-4o-mini\u2192Gemini": {
+        "self": false,
+        "catch": 0.35897436,
+        "frr": 0.09267564,
+        "J": 0.26629872,
+        "rej_prec": 0.18421053,
+        "n_wrong": 39,
+        "dJ_vs_self": [
+          -0.14338278,
+          -0.48101578,
+          0.28590971
+        ]
+      },
+      "GPT-4o-mini\u2192GPT-4o-mini": {
+        "self": true,
+        "catch": 0.84615385,
+        "frr": 0.43647235,
+        "J": 0.4096815,
+        "rej_prec": 0.10153846,
+        "n_wrong": 39
+      },
+      "Haiku\u2192Gemini": {
+        "self": false,
+        "catch": 0.3125,
+        "frr": 0.07660739,
+        "J": 0.23589261,
+        "rej_prec": 0.21126761,
+        "n_wrong": 48
+      },
+      "Haiku\u2192GPT-4o-mini": {
+        "self": false,
+        "catch": 0.79166667,
+        "frr": 0.45827633,
+        "J": 0.33339033,
+        "rej_prec": 0.10187668,
+        "n_wrong": 48
+      }
+    },
+    "greedy": {
+      "Gemini": {
+        "success": 0.8597561,
+        "cost_per_1k": 0.12442073
+      },
+      "GPT-4o-mini": {
+        "success": 0.82926829,
+        "cost_per_1k": 0.14363323
+      },
+      "Haiku": {
+        "success": 0.89634146,
+        "cost_per_1k": 1.59206098
+      },
+      "Cascade": {
+        "success": 0.90243902,
+        "cost_per_1k": 0.24838963,
+        "false_accept": 0.06707317
+      },
+      "cascade_minus_haiku": [
+        0.00609756,
+        -0.0304878,
+        0.04268293
+      ],
+      "cascade_minus_gemini": [
+        0.04268293,
+        0.01219512,
+        0.07317073
+      ],
+      "cascade_minus_gpt-4o-mini": [
+        0.07317073,
+        0.02439024,
+        0.12804878
+      ]
+    }
+  },
+  "mbpp": {
+    "tests_3x3": {
+      "Gemini\u2192Gemini": {
+        "self": true,
+        "catch": 0.20784314,
+        "frr": 0.14736121,
+        "J": 0.06048193,
+        "rej_prec": 0.19776119,
+        "n_wrong": 255
+      },
+      "Gemini\u2192GPT-4o-mini": {
+        "self": false,
+        "catch": 0.30196078,
+        "frr": 0.26045236,
+        "J": 0.04150842,
+        "rej_prec": 0.16849015,
+        "n_wrong": 255,
+        "dJ_vs_self": [
+          -0.01897351,
+          -0.12979241,
+          0.0932177
+        ]
+      },
+      "Gemini\u2192Haiku": {
+        "self": false,
+        "catch": 0.06666667,
+        "frr": 0.10623715,
+        "J": -0.03957048,
+        "rej_prec": 0.09883721,
+        "n_wrong": 255,
+        "dJ_vs_self": [
+          -0.10005241,
+          -0.21707568,
+          0.01150839
+        ]
+      },
+      "GPT-4o-mini\u2192Gemini": {
+        "self": false,
+        "catch": 0.21285141,
+        "frr": 0.14378145,
+        "J": 0.06906995,
+        "rej_prec": 0.20948617,
+        "n_wrong": 249,
+        "dJ_vs_self": [
+          0.00121261,
+          -0.11541258,
+          0.10739164
+        ]
+      },
+      "GPT-4o-mini\u2192GPT-4o-mini": {
+        "self": true,
+        "catch": 0.29718876,
+        "frr": 0.22933142,
+        "J": 0.06785734,
+        "rej_prec": 0.18829517,
+        "n_wrong": 249
+      },
+      "GPT-4o-mini\u2192Haiku": {
+        "self": false,
+        "catch": 0.07630522,
+        "frr": 0.09202013,
+        "J": -0.01571491,
+        "rej_prec": 0.1292517,
+        "n_wrong": 249,
+        "dJ_vs_self": [
+          -0.08357225,
+          -0.20099134,
+          0.02798742
+        ]
+      },
+      "Haiku\u2192Gemini": {
+        "self": false,
+        "catch": 0.23461538,
+        "frr": 0.14899329,
+        "J": 0.0856221,
+        "rej_prec": 0.2155477,
+        "n_wrong": 260,
+        "dJ_vs_self": [
+          0.08696438,
+          -0.01595235,
+          0.19717691
+        ]
+      },
+      "Haiku\u2192GPT-4o-mini": {
+        "self": false,
+        "catch": 0.35769231,
+        "frr": 0.24362416,
+        "J": 0.11406815,
+        "rej_prec": 0.20394737,
+        "n_wrong": 260,
+        "dJ_vs_self": [
+          0.11541043,
+          -0.01761188,
+          0.2517119
+        ]
+      },
+      "Haiku\u2192Haiku": {
+        "self": true,
+        "catch": 0.1,
+        "frr": 0.10134228,
+        "J": -0.00134228,
+        "rej_prec": 0.14689266,
+        "n_wrong": 260
+      }
+    },
+    "judge_3x2": {
+      "Gemini\u2192Gemini": {
+        "self": true,
+        "catch": 0.23921569,
+        "frr": 0.08498972,
+        "J": 0.15422597,
+        "rej_prec": 0.32972973,
+        "n_wrong": 255
+      },
+      "Gemini\u2192GPT-4o-mini": {
+        "self": false,
+        "catch": 0.68235294,
+        "frr": 0.53735435,
+        "J": 0.14499859,
+        "rej_prec": 0.18162839,
+        "n_wrong": 255,
+        "dJ_vs_self": [
+          -0.00922738,
+          -0.12584832,
+          0.10609891
+        ]
+      },
+      "GPT-4o-mini\u2192Gemini": {
+        "self": false,
+        "catch": 0.2811245,
+        "frr": 0.09202013,
+        "J": 0.18910437,
+        "rej_prec": 0.35353535,
+        "n_wrong": 249,
+        "dJ_vs_self": [
+          0.01756559,
+          -0.1183827,
+          0.16181761
+        ]
+      },
+      "GPT-4o-mini\u2192GPT-4o-mini": {
+        "self": true,
+        "catch": 0.70281124,
+        "frr": 0.53127247,
+        "J": 0.17153878,
+        "rej_prec": 0.19146608,
+        "n_wrong": 249
+      },
+      "Haiku\u2192Gemini": {
+        "self": false,
+        "catch": 0.18076923,
+        "frr": 0.08590604,
+        "J": 0.09486319,
+        "rej_prec": 0.26857143,
+        "n_wrong": 260
+      },
+      "Haiku\u2192GPT-4o-mini": {
+        "self": false,
+        "catch": 0.68076923,
+        "frr": 0.56174497,
+        "J": 0.11902426,
+        "rej_prec": 0.17455621,
+        "n_wrong": 260
+      }
+    },
+    "greedy": {
+      "Gemini": {
+        "success": 0.78835979,
+        "cost_per_1k": 0.07204788
+      },
+      "GPT-4o-mini": {
+        "success": 0.74074074,
+        "cost_per_1k": 0.04076151
+      },
+      "Haiku": {
+        "success": 0.78042328,
+        "cost_per_1k": 0.68476984
+      },
+      "Cascade": {
+        "success": 0.81746032,
+        "cost_per_1k": 0.15376032,
+        "false_accept": 0.13492063
+      },
+      "cascade_minus_haiku": [
+        0.03703704,
+        0.00793651,
+        0.06613757
+      ],
+      "cascade_minus_gemini": [
+        0.02910053,
+        0.01322751,
+        0.04761905
+      ],
+      "cascade_minus_gpt-4o-mini": [
+        0.07671958,
+        0.04497354,
+        0.10846561
+      ]
+    }
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "dataset": "humaneval",
+  "n_tasks": 164,
+  "excluded_api_errors": 0,
+  "models": [
+    "google/gemini-2.5-flash-lite",
+    "openai/gpt-4o-mini",
+    "anthropic/claude-haiku-4.5"
+  ],
+  "per_model_base_vs_plus": {
+    "google/gemini-2.5-flash-lite": {
+      "base_pass@1": 0.9146,
+      "plus_pass@1": 0.8598,
+      "passes_base_fails_plus": 0.0549
+    },
+    "openai/gpt-4o-mini": {
+      "base_pass@1": 0.8415,
+      "plus_pass@1": 0.8049,
+      "passes_base_fails_plus": 0.0366
+    },
+    "anthropic/claude-haiku-4.5": {
+      "base_pass@1": 0.9512,
+      "plus_pass@1": 0.8841,
+      "passes_base_fails_plus": 0.0671
+    }
+  },
+  "strategies": {
+    "single:google/gemini-2.5-flash-lite": {
+      "success": 0.8598,
+      "success_95ci": [
+        0.8049,
+        0.9146
+      ],
+      "avg_cost_usd": 0.0001197,
+      "avg_latency_s": 0.993,
+      "false_accept_rate": 0.0,
+      "model_mix": {
+        "google/gemini-2.5-flash-lite": 164,
+        "openai/gpt-4o-mini": 0,
+        "anthropic/claude-haiku-4.5": 0
+      }
+    },
+    "single:openai/gpt-4o-mini": {
+      "success": 0.8049,
+      "success_95ci": [
+        0.7439,
+        0.8659
+      ],
+      "avg_cost_usd": 0.0001454,
+      "avg_latency_s": 3.163,
+      "false_accept_rate": 0.0,
+      "model_mix": {
+        "google/gemini-2.5-flash-lite": 0,
+        "openai/gpt-4o-mini": 164,
+        "anthropic/claude-haiku-4.5": 0
+      }
+    },
+    "single:anthropic/claude-haiku-4.5": {
+      "success": 0.8841,
+      "success_95ci": [
+        0.8293,
+        0.9329
+      ],
+      "avg_cost_usd": 0.0016189,
+      "avg_latency_s": 1.594,
+      "false_accept_rate": 0.0,
+      "model_mix": {
+        "google/gemini-2.5-flash-lite": 0,
+        "openai/gpt-4o-mini": 0,
+        "anthropic/claude-haiku-4.5": 164
+      }
+    },
+    "cascade": {
+      "success": 0.8902,
+      "success_95ci": [
+        0.8415,
+        0.9329
+      ],
+      "avg_cost_usd": 0.0002804,
+      "avg_latency_s": 1.426,
+      "false_accept_rate": 0.0793,
+      "model_mix": {
+        "google/gemini-2.5-flash-lite": 150,
+        "openai/gpt-4o-mini": 4,
+        "anthropic/claude-haiku-4.5": 10
+      }
+    },
+    "oracle": {
+      "success": 0.9207,
+      "success_95ci": [
+        0.878,
+        0.9573
+      ],
+      "avg_cost_usd": 0.0003395,
+      "avg_latency_s": 1.093,
+      "false_accept_rate": 0.0,
+      "model_mix": {
+        "google/gemini-2.5-flash-lite": 141,
+        "openai/gpt-4o-mini": 5,
+        "anthropic/claude-haiku-4.5": 18
+      }
+    }
+  }
+}

@@ -1,0 +1,462 @@
+{
+  "humaneval": {
+    "agreement": {
+      "Gemini\u2192GPT-4o-mini": {
+        "est": 0.2501462,
+        "ci": [
+          -0.03553806,
+          0.50526316
+        ],
+        "p": 0.0874,
+        "p_holm": 0.2752,
+        "sig_raw": false,
+        "sig_holm": false
+      },
+      "Gemini\u2192Haiku": {
+        "est": 0.16447368,
+        "ci": [
+          -0.09236948,
+          0.41087955
+        ],
+        "p": 0.214,
+        "p_holm": 0.2752,
+        "sig_raw": false,
+        "sig_holm": false
+      },
+      "GPT-4o-mini\u2192Gemini": {
+        "est": 0.27572726,
+        "ci": [
+          -0.02037486,
+          0.59023761
+        ],
+        "p": 0.0688,
+        "p_holm": 0.2752,
+        "sig_raw": false,
+        "sig_holm": false
+      },
+      "GPT-4o-mini\u2192Haiku": {
+        "est": 0.23042428,
+        "ci": [
+          -0.07121921,
+          0.53319793
+        ],
+        "p": 0.1316,
+        "p_holm": 0.2752,
+        "sig_raw": false,
+        "sig_holm": false
+      },
+      "Haiku\u2192Gemini": {
+        "est": 0.41749316,
+        "ci": [
+          0.12873563,
+          0.69710236
+        ],
+        "p": 0.0086,
+        "p_holm": 0.043,
+        "sig_raw": true,
+        "sig_holm": true
+      },
+      "Haiku\u2192GPT-4o-mini": {
+        "est": 0.47956566,
+        "ci": [
+          0.17689088,
+          0.7487215
+        ],
+        "p": 0.0036,
+        "p_holm": 0.0216,
+        "sig_raw": true,
+        "sig_holm": true
+      }
+    },
+    "tests": {
+      "Gemini\u2192GPT-4o-mini": {
+        "est": -0.08201754,
+        "ci": [
+          -0.16475645,
+          0.0114549
+        ],
+        "p": 0.081,
+        "p_holm": 0.324,
+        "sig_raw": false,
+        "sig_holm": false
+      },
+      "Gemini\u2192Haiku": {
+        "est": 0.05285088,
+        "ci": [
+          -0.03383459,
+          0.11690141
+        ],
+        "p": 0.1798,
+        "p_holm": 0.324,
+        "sig_raw": false,
+        "sig_holm": false
+      },
+      "GPT-4o-mini\u2192Gemini": {
+        "est": 0.07899276,
+        "ci": [
+          -0.01484306,
+          0.15931721
+        ],
+        "p": 0.0908,
+        "p_holm": 0.324,
+        "sig_raw": false,
+        "sig_holm": false
+      },
+      "GPT-4o-mini\u2192Haiku": {
+        "est": 0.1477521,
+        "ci": [
+          0.05063564,
+          0.22960725
+        ],
+        "p": 0.0102,
+        "p_holm": 0.0612,
+        "sig_raw": true,
+        "sig_holm": false
+      },
+      "Haiku\u2192Gemini": {
+        "est": -0.06155951,
+        "ci": [
+          -0.11049724,
+          -0.01398601
+        ],
+        "p": 0.0106,
+        "p_holm": 0.0612,
+        "sig_raw": true,
+        "sig_holm": false
+      },
+      "Haiku\u2192GPT-4o-mini": {
+        "est": -0.20687984,
+        "ci": [
+          -0.49320926,
+          0.07057484
+        ],
+        "p": 0.1356,
+        "p_holm": 0.324,
+        "sig_raw": false,
+        "sig_holm": false
+      }
+    },
+    "judge": {
+      "Gemini\u2192GPT-4o-mini": {
+        "est": 0.03494152,
+        "ci": [
+          -0.14996005,
+          0.22976268
+        ],
+        "p": 0.7016,
+        "p_holm": 0.9056,
+        "sig_raw": false,
+        "sig_holm": false
+      },
+      "GPT-4o-mini\u2192Gemini": {
+        "est": -0.14338278,
+        "ci": [
+          -0.48101578,
+          0.28590971
+        ],
+        "p": 0.4528,
+        "p_holm": 0.9056,
+        "sig_raw": false,
+        "sig_holm": false
+      }
+    },
+    "matched": {
+      "Gemini within vs Gemini\u2013GPT-4o-mini": {
+        "est": 0.05473684,
+        "ci": [
+          -0.05614035,
+          0.16614035
+        ],
+        "p": 0.337,
+        "p_holm": 0.5568,
+        "sig_raw": false,
+        "sig_holm": false
+      },
+      "Gemini within vs Gemini\u2013Haiku": {
+        "est": 0.12333333,
+        "ci": [
+          -0.0897619,
+          0.35666667
+        ],
+        "p": 0.2784,
+        "p_holm": 0.5568,
+        "sig_raw": false,
+        "sig_holm": false
+      },
+      "GPT-4o-mini within vs GPT-4o-mini\u2013Gemini": {
+        "est": 0.27757576,
+        "ci": [
+          0.09848485,
+          0.46
+        ],
+        "p": 0.0014,
+        "p_holm": 0.0042,
+        "sig_raw": true,
+        "sig_holm": true
+      },
+      "GPT-4o-mini within vs GPT-4o-mini\u2013Haiku": {
+        "est": 0.50862745,
+        "ci": [
+          0.30666667,
+          0.70588235
+        ],
+        "p": 0.0001,
+        "p_holm": 0.0006,
+        "sig_raw": true,
+        "sig_holm": true
+      },
+      "Haiku within vs Haiku\u2013Gemini": {
+        "est": 0.51625,
+        "ci": [
+          0.294375,
+          0.73625
+        ],
+        "p": 0.0001,
+        "p_holm": 0.0006,
+        "sig_raw": true,
+        "sig_holm": true
+      },
+      "Haiku within vs Haiku\u2013GPT-4o-mini": {
+        "est": 0.44875,
+        "ci": [
+          0.20625,
+          0.69375
+        ],
+        "p": 0.0001,
+        "p_holm": 0.0006,
+        "sig_raw": true,
+        "sig_holm": true
+      }
+    }
+  },
+  "mbpp": {
+    "agreement": {
+      "Gemini\u2192GPT-4o-mini": {
+        "est": 0.14443145,
+        "ci": [
+          0.04323969,
+          0.24841815
+        ],
+        "p": 0.0036,
+        "p_holm": 0.0108,
+        "sig_raw": true,
+        "sig_holm": true
+      },
+      "Gemini\u2192Haiku": {
+        "est": 0.09292156,
+        "ci": [
+          -0.00356539,
+          0.19855849
+        ],
+        "p": 0.062,
+        "p_holm": 0.062,
+        "sig_raw": false,
+        "sig_holm": false
+      },
+      "GPT-4o-mini\u2192Gemini": {
+        "est": 0.21064849,
+        "ci": [
+          0.09703821,
+          0.33557352
+        ],
+        "p": 0.0006,
+        "p_holm": 0.0024,
+        "sig_raw": true,
+        "sig_holm": true
+      },
+      "GPT-4o-mini\u2192Haiku": {
+        "est": 0.21649791,
+        "ci": [
+          0.10658053,
+          0.33260306
+        ],
+        "p": 0.0001,
+        "p_holm": 0.0006,
+        "sig_raw": true,
+        "sig_holm": true
+      },
+      "Haiku\u2192Gemini": {
+        "est": 0.14075891,
+        "ci": [
+          0.03967491,
+          0.24964051
+        ],
+        "p": 0.0062,
+        "p_holm": 0.0124,
+        "sig_raw": true,
+        "sig_holm": true
+      },
+      "Haiku\u2192GPT-4o-mini": {
+        "est": 0.18678369,
+        "ci": [
+          0.08091571,
+          0.29613118
+        ],
+        "p": 0.0004,
+        "p_holm": 0.002,
+        "sig_raw": true,
+        "sig_holm": true
+      }
+    },
+    "tests": {
+      "Gemini\u2192GPT-4o-mini": {
+        "est": -0.01897351,
+        "ci": [
+          -0.12979241,
+          0.0932177
+        ],
+        "p": 0.716,
+        "p_holm": 1.0,
+        "sig_raw": false,
+        "sig_holm": false
+      },
+      "Gemini\u2192Haiku": {
+        "est": -0.10005241,
+        "ci": [
+          -0.21707568,
+          0.01150839
+        ],
+        "p": 0.0762,
+        "p_holm": 0.4572,
+        "sig_raw": false,
+        "sig_holm": false
+      },
+      "GPT-4o-mini\u2192Gemini": {
+        "est": 0.00121261,
+        "ci": [
+          -0.11541258,
+          0.10739164
+        ],
+        "p": 0.9774,
+        "p_holm": 1.0,
+        "sig_raw": false,
+        "sig_holm": false
+      },
+      "GPT-4o-mini\u2192Haiku": {
+        "est": -0.08357225,
+        "ci": [
+          -0.20099134,
+          0.02798742
+        ],
+        "p": 0.1508,
+        "p_holm": 0.4572,
+        "sig_raw": false,
+        "sig_holm": false
+      },
+      "Haiku\u2192Gemini": {
+        "est": 0.08696438,
+        "ci": [
+          -0.01595235,
+          0.19717691
+        ],
+        "p": 0.0976,
+        "p_holm": 0.4572,
+        "sig_raw": false,
+        "sig_holm": false
+      },
+      "Haiku\u2192GPT-4o-mini": {
+        "est": 0.11541043,
+        "ci": [
+          -0.01761188,
+          0.2517119
+        ],
+        "p": 0.0838,
+        "p_holm": 0.4572,
+        "sig_raw": false,
+        "sig_holm": false
+      }
+    },
+    "judge": {
+      "Gemini\u2192GPT-4o-mini": {
+        "est": -0.00922738,
+        "ci": [
+          -0.12584832,
+          0.10609891
+        ],
+        "p": 0.867,
+        "p_holm": 1.0,
+        "sig_raw": false,
+        "sig_holm": false
+      },
+      "GPT-4o-mini\u2192Gemini": {
+        "est": 0.01756559,
+        "ci": [
+          -0.1183827,
+          0.16181761
+        ],
+        "p": 0.822,
+        "p_holm": 1.0,
+        "sig_raw": false,
+        "sig_holm": false
+      }
+    },
+    "matched": {
+      "Gemini within vs Gemini\u2013GPT-4o-mini": {
+        "est": 0.1778903,
+        "ci": [
+          0.10818565,
+          0.25265823
+        ],
+        "p": 0.0001,
+        "p_holm": 0.0006,
+        "sig_raw": true,
+        "sig_holm": true
+      },
+      "Gemini within vs Gemini\u2013Haiku": {
+        "est": 0.14186147,
+        "ci": [
+          0.07320346,
+          0.21623377
+        ],
+        "p": 0.0001,
+        "p_holm": 0.0006,
+        "sig_raw": true,
+        "sig_holm": true
+      },
+      "GPT-4o-mini within vs GPT-4o-mini\u2013Gemini": {
+        "est": 0.23816667,
+        "ci": [
+          0.15866667,
+          0.32133333
+        ],
+        "p": 0.0001,
+        "p_holm": 0.0006,
+        "sig_raw": true,
+        "sig_holm": true
+      },
+      "GPT-4o-mini within vs GPT-4o-mini\u2013Haiku": {
+        "est": 0.21525926,
+        "ci": [
+          0.13511111,
+          0.30151111
+        ],
+        "p": 0.0001,
+        "p_holm": 0.0006,
+        "sig_raw": true,
+        "sig_holm": true
+      },
+      "Haiku within vs Haiku\u2013Gemini": {
+        "est": 0.21675325,
+        "ci": [
+          0.13831169,
+          0.30181818
+        ],
+        "p": 0.0001,
+        "p_holm": 0.0006,
+        "sig_raw": true,
+        "sig_holm": true
+      },
+      "Haiku within vs Haiku\u2013GPT-4o-mini": {
+        "est": 0.25780781,
+        "ci": [
+          0.1727027,
+          0.34621622
+        ],
+        "p": 0.0001,
+        "p_holm": 0.0006,
+        "sig_raw": true,
+        "sig_holm": true
+      }
+    }
+  }
+}

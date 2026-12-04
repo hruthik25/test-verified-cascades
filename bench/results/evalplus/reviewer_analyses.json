@@ -1,0 +1,682 @@
+{
+  "humaneval": {
+    "error_correlation": {
+      "Gemini (within)": {
+        "P(E_A)": 0.12195122,
+        "P(E_B)": 0.12195122,
+        "P(both wrong)": 0.08780488,
+        "independence P(E_A)P(E_B)": 0.0148721,
+        "lift_vs_independence": 5.9,
+        "lift_vs_task_controlled": 1.0,
+        "P(E_B|E_A)": 0.72,
+        "P(E_B|E_A)_95ci": [
+          0.59139785,
+          0.81496063
+        ],
+        "P(same wrong behaviour | both wrong)": 0.5625,
+        "same_wrong_95ci": [
+          0.37692308,
+          0.74789916
+        ],
+        "n_both_wrong_pairs": 288
+      },
+      "GPT-4o-mini (within)": {
+        "P(E_A)": 0.18414634,
+        "P(E_B)": 0.18414634,
+        "P(both wrong)": 0.14817073,
+        "independence P(E_A)P(E_B)": 0.03390988,
+        "lift_vs_independence": 4.37,
+        "lift_vs_task_controlled": 1.0,
+        "P(E_B|E_A)": 0.80463576,
+        "P(E_B|E_A)_95ci": [
+          0.71959459,
+          0.87152778
+        ],
+        "P(same wrong behaviour | both wrong)": 0.77366255,
+        "same_wrong_95ci": [
+          0.65882353,
+          0.87793427
+        ],
+        "n_both_wrong_pairs": 486
+      },
+      "Haiku (within)": {
+        "P(E_A)": 0.10853659,
+        "P(E_B)": 0.10853659,
+        "P(both wrong)": 0.09634146,
+        "independence P(E_A)P(E_B)": 0.01178019,
+        "lift_vs_independence": 8.18,
+        "lift_vs_task_controlled": 1.0,
+        "P(E_B|E_A)": 0.88764045,
+        "P(E_B|E_A)_95ci": [
+          0.79104478,
+          0.95505618
+        ],
+        "P(same wrong behaviour | both wrong)": 0.79746835,
+        "same_wrong_95ci": [
+          0.60583942,
+          0.96174863
+        ],
+        "n_both_wrong_pairs": 316
+      },
+      "Gemini\u2013GPT-4o-mini": {
+        "P(E_A)": 0.12195122,
+        "P(E_B)": 0.18414634,
+        "P(both wrong)": 0.0902439,
+        "independence P(E_A)P(E_B)": 0.02245687,
+        "lift_vs_independence": 4.02,
+        "lift_vs_task_controlled": 1.0,
+        "P(E_B|E_A)": 0.74,
+        "P(E_B|E_A)_95ci": [
+          0.58899083,
+          0.85616438
+        ],
+        "P(same wrong behaviour | both wrong)": 0.48648649,
+        "same_wrong_95ci": [
+          0.28571429,
+          0.68378378
+        ],
+        "n_both_wrong_pairs": 370
+      },
+      "Gemini\u2013Haiku": {
+        "P(E_A)": 0.12195122,
+        "P(E_B)": 0.10853659,
+        "P(both wrong)": 0.07,
+        "independence P(E_A)P(E_B)": 0.01323617,
+        "lift_vs_independence": 5.29,
+        "lift_vs_task_controlled": 1.0,
+        "P(E_B|E_A)": 0.574,
+        "P(E_B|E_A)_95ci": [
+          0.38591549,
+          0.73506494
+        ],
+        "P(same wrong behaviour | both wrong)": 0.31358885,
+        "same_wrong_95ci": [
+          0.125,
+          0.53181818
+        ],
+        "n_both_wrong_pairs": 287
+      },
+      "GPT-4o-mini\u2013Haiku": {
+        "P(E_A)": 0.18414634,
+        "P(E_B)": 0.10853659,
+        "P(both wrong)": 0.07780488,
+        "independence P(E_A)P(E_B)": 0.01998662,
+        "lift_vs_independence": 3.89,
+        "lift_vs_task_controlled": 1.0,
+        "P(E_B|E_A)": 0.42251656,
+        "P(E_B|E_A)_95ci": [
+          0.26923077,
+          0.57054264
+        ],
+        "P(same wrong behaviour | both wrong)": 0.31661442,
+        "same_wrong_95ci": [
+          0.10610932,
+          0.54495913
+        ],
+        "n_both_wrong_pairs": 319
+      }
+    },
+    "agreement_matrix": {
+      "Gemini\u2192Gemini": {
+        "generator": "Gemini",
+        "verifier": "Gemini",
+        "self": true,
+        "n_wrong": 38,
+        "catch": 0.07894737,
+        "catch_95ci": [
+          0.0,
+          0.18181818
+        ],
+        "keep_correct": 0.97361111,
+        "youden_J": 0.05255848
+      },
+      "Gemini\u2192GPT-4o-mini": {
+        "generator": "Gemini",
+        "verifier": "GPT-4o-mini",
+        "self": false,
+        "n_wrong": 38,
+        "catch": 0.52631579,
+        "catch_95ci": [
+          0.22727273,
+          0.78125
+        ],
+        "keep_correct": 0.77638889,
+        "youden_J": 0.30270468
+      },
+      "Gemini\u2192Haiku": {
+        "generator": "Gemini",
+        "verifier": "Haiku",
+        "self": false,
+        "n_wrong": 38,
+        "catch": 0.36842105,
+        "catch_95ci": [
+          0.09090909,
+          0.64285714
+        ],
+        "keep_correct": 0.84861111,
+        "youden_J": 0.21703216
+      },
+      "GPT-4o-mini\u2192Gemini": {
+        "generator": "GPT-4o-mini",
+        "verifier": "Gemini",
+        "self": false,
+        "n_wrong": 39,
+        "catch": 0.46153846,
+        "catch_95ci": [
+          0.17241379,
+          0.775
+        ],
+        "keep_correct": 0.83109118,
+        "youden_J": 0.29262964
+      },
+      "GPT-4o-mini\u2192GPT-4o-mini": {
+        "generator": "GPT-4o-mini",
+        "verifier": "GPT-4o-mini",
+        "self": true,
+        "n_wrong": 39,
+        "catch": 0.05128205,
+        "catch_95ci": [
+          0.0,
+          0.16666667
+        ],
+        "keep_correct": 0.96562033,
+        "youden_J": 0.01690238
+      },
+      "GPT-4o-mini\u2192Haiku": {
+        "generator": "GPT-4o-mini",
+        "verifier": "Haiku",
+        "self": false,
+        "n_wrong": 39,
+        "catch": 0.41025641,
+        "catch_95ci": [
+          0.12195122,
+          0.71111111
+        ],
+        "keep_correct": 0.83707025,
+        "youden_J": 0.24732666
+      },
+      "Haiku\u2192Gemini": {
+        "generator": "Haiku",
+        "verifier": "Gemini",
+        "self": false,
+        "n_wrong": 48,
+        "catch": 0.625,
+        "catch_95ci": [
+          0.33333333,
+          0.8974359
+        ],
+        "keep_correct": 0.84404925,
+        "youden_J": 0.46904925
+      },
+      "Haiku\u2192GPT-4o-mini": {
+        "generator": "Haiku",
+        "verifier": "GPT-4o-mini",
+        "self": false,
+        "n_wrong": 48,
+        "catch": 0.75,
+        "catch_95ci": [
+          0.46153846,
+          1.0
+        ],
+        "keep_correct": 0.78112175,
+        "youden_J": 0.53112175
+      },
+      "Haiku\u2192Haiku": {
+        "generator": "Haiku",
+        "verifier": "Haiku",
+        "self": true,
+        "n_wrong": 48,
+        "catch": 0.0625,
+        "catch_95ci": [
+          0.0,
+          0.18421053
+        ],
+        "keep_correct": 0.98905609,
+        "youden_J": 0.05155609
+      }
+    },
+    "confusion": {
+      "agree_self": {
+        "correct_accept": 701,
+        "false_accept": 35,
+        "false_reject": 19,
+        "correct_reject": 3,
+        "precision_of_accept": 0.95244565,
+        "recall_correct (keep)": 0.97361111,
+        "catch_wrong (TNR)": 0.07894737,
+        "FPR (wrong accepted)": 0.92105263,
+        "FNR (correct rejected)": 0.02638889,
+        "escalation_rate": 0.02902375,
+        "youden_J": 0.05255848
+      },
+      "agree_cross": {
+        "correct_accept": 559,
+        "false_accept": 18,
+        "false_reject": 161,
+        "correct_reject": 20,
+        "precision_of_accept": 0.96880416,
+        "recall_correct (keep)": 0.77638889,
+        "catch_wrong (TNR)": 0.52631579,
+        "FPR (wrong accepted)": 0.47368421,
+        "FNR (correct rejected)": 0.22361111,
+        "escalation_rate": 0.23878628,
+        "youden_J": 0.30270468
+      },
+      "tests_self": {
+        "correct_accept": 593,
+        "false_accept": 37,
+        "false_reject": 127,
+        "correct_reject": 1,
+        "precision_of_accept": 0.94126984,
+        "recall_correct (keep)": 0.82361111,
+        "catch_wrong (TNR)": 0.02631579,
+        "FPR (wrong accepted)": 0.97368421,
+        "FNR (correct rejected)": 0.17638889,
+        "escalation_rate": 0.16886544,
+        "youden_J": -0.1500731
+      },
+      "tests_cross": {
+        "correct_accept": 515,
+        "false_accept": 36,
+        "false_reject": 205,
+        "correct_reject": 2,
+        "precision_of_accept": 0.93466425,
+        "recall_correct (keep)": 0.71527778,
+        "catch_wrong (TNR)": 0.05263158,
+        "FPR (wrong accepted)": 0.94736842,
+        "FNR (correct rejected)": 0.28472222,
+        "escalation_rate": 0.27308707,
+        "youden_J": -0.23209064
+      },
+      "judge_self": {
+        "correct_accept": 667,
+        "false_accept": 26,
+        "false_reject": 53,
+        "correct_reject": 12,
+        "precision_of_accept": 0.96248196,
+        "recall_correct (keep)": 0.92638889,
+        "catch_wrong (TNR)": 0.31578947,
+        "FPR (wrong accepted)": 0.68421053,
+        "FNR (correct rejected)": 0.07361111,
+        "escalation_rate": 0.08575198,
+        "youden_J": 0.24217836
+      },
+      "judge_cross": {
+        "correct_accept": 389,
+        "false_accept": 10,
+        "false_reject": 331,
+        "correct_reject": 28,
+        "precision_of_accept": 0.97493734,
+        "recall_correct (keep)": 0.54027778,
+        "catch_wrong (TNR)": 0.73684211,
+        "FPR (wrong accepted)": 0.26315789,
+        "FNR (correct rejected)": 0.45972222,
+        "escalation_rate": 0.47361478,
+        "youden_J": 0.27711988
+      }
+    },
+    "reference_failures": {
+      "n_tasks": 164,
+      "failures": [
+        {
+          "task_id": "HumanEval/32",
+          "base": "fail",
+          "plus": "fail",
+          "plus_fail_tests": 1
+        }
+      ]
+    },
+    "cascade_orders": {
+      "Gemini \u2192 GPT-4o-mini \u2192 Haiku": {
+        "success": 0.91097561,
+        "cost_per_1k": 0.25900573,
+        "false_accept": 0.0597561
+      },
+      "GPT-4o-mini \u2192 Gemini \u2192 Haiku": {
+        "success": 0.90487805,
+        "cost_per_1k": 0.2929664,
+        "false_accept": 0.06585366
+      }
+    }
+  },
+  "mbpp": {
+    "error_correlation": {
+      "Gemini (within)": {
+        "P(E_A)": 0.22804233,
+        "P(E_B)": 0.22804233,
+        "P(both wrong)": 0.1994709,
+        "independence P(E_A)P(E_B)": 0.0520033,
+        "lift_vs_independence": 3.84,
+        "lift_vs_task_controlled": 1.0,
+        "P(E_B|E_A)": 0.87470998,
+        "P(E_B|E_A)_95ci": [
+          0.83179724,
+          0.91079812
+        ],
+        "P(same wrong behaviour | both wrong)": 0.72546419,
+        "same_wrong_95ci": [
+          0.64432285,
+          0.80204778
+        ],
+        "n_both_wrong_pairs": 1508
+      },
+      "GPT-4o-mini (within)": {
+        "P(E_A)": 0.26402116,
+        "P(E_B)": 0.26402116,
+        "P(both wrong)": 0.23809524,
+        "independence P(E_A)P(E_B)": 0.06970718,
+        "lift_vs_independence": 3.42,
+        "lift_vs_task_controlled": 1.0,
+        "P(E_B|E_A)": 0.90180361,
+        "P(E_B|E_A)_95ci": [
+          0.86811927,
+          0.931
+        ],
+        "P(same wrong behaviour | both wrong)": 0.74333333,
+        "same_wrong_95ci": [
+          0.67189133,
+          0.81018981
+        ],
+        "n_both_wrong_pairs": 1800
+      },
+      "Haiku (within)": {
+        "P(E_A)": 0.21164021,
+        "P(E_B)": 0.21164021,
+        "P(both wrong)": 0.19444444,
+        "independence P(E_A)P(E_B)": 0.04479158,
+        "lift_vs_independence": 4.34,
+        "lift_vs_task_controlled": 1.0,
+        "P(E_B|E_A)": 0.91875,
+        "P(E_B|E_A)_95ci": [
+          0.88235294,
+          0.94915254
+        ],
+        "P(same wrong behaviour | both wrong)": 0.80544218,
+        "same_wrong_95ci": [
+          0.73361823,
+          0.87121212
+        ],
+        "n_both_wrong_pairs": 1470
+      },
+      "Gemini\u2013GPT-4o-mini": {
+        "P(E_A)": 0.22804233,
+        "P(E_B)": 0.26402116,
+        "P(both wrong)": 0.18550265,
+        "independence P(E_A)P(E_B)": 0.060208,
+        "lift_vs_independence": 3.08,
+        "lift_vs_task_controlled": 1.0,
+        "P(E_B|E_A)": 0.81345708,
+        "P(E_B|E_A)_95ci": [
+          0.74285714,
+          0.87477876
+        ],
+        "P(same wrong behaviour | both wrong)": 0.53907587,
+        "same_wrong_95ci": [
+          0.43575064,
+          0.63958561
+        ],
+        "n_both_wrong_pairs": 1753
+      },
+      "Gemini\u2013Haiku": {
+        "P(E_A)": 0.22804233,
+        "P(E_B)": 0.21164021,
+        "P(both wrong)": 0.17026455,
+        "independence P(E_A)P(E_B)": 0.04826293,
+        "lift_vs_independence": 3.53,
+        "lift_vs_task_controlled": 1.0,
+        "P(E_B|E_A)": 0.74663573,
+        "P(E_B|E_A)_95ci": [
+          0.66929134,
+          0.81736973
+        ],
+        "P(same wrong behaviour | both wrong)": 0.58732132,
+        "same_wrong_95ci": [
+          0.48333333,
+          0.68611111
+        ],
+        "n_both_wrong_pairs": 1609
+      },
+      "GPT-4o-mini\u2013Haiku": {
+        "P(E_A)": 0.26402116,
+        "P(E_B)": 0.21164021,
+        "P(both wrong)": 0.17502646,
+        "independence P(E_A)P(E_B)": 0.0558775,
+        "lift_vs_independence": 3.13,
+        "lift_vs_task_controlled": 1.0,
+        "P(E_B|E_A)": 0.66292585,
+        "P(E_B|E_A)_95ci": [
+          0.57875,
+          0.74135021
+        ],
+        "P(same wrong behaviour | both wrong)": 0.54413543,
+        "same_wrong_95ci": [
+          0.43926998,
+          0.64639321
+        ],
+        "n_both_wrong_pairs": 1654
+      }
+    },
+    "agreement_matrix": {
+      "Gemini\u2192Gemini": {
+        "generator": "Gemini",
+        "verifier": "Gemini",
+        "self": true,
+        "n_wrong": 255,
+        "catch": 0.11372549,
+        "catch_95ci": [
+          0.06859206,
+          0.16748768
+        ],
+        "keep_correct": 0.97738177,
+        "youden_J": 0.09110726
+      },
+      "Gemini\u2192GPT-4o-mini": {
+        "generator": "Gemini",
+        "verifier": "GPT-4o-mini",
+        "self": false,
+        "n_wrong": 255,
+        "catch": 0.42745098,
+        "catch_95ci": [
+          0.32014388,
+          0.53435115
+        ],
+        "keep_correct": 0.80808773,
+        "youden_J": 0.23553871
+      },
+      "Gemini\u2192Haiku": {
+        "generator": "Gemini",
+        "verifier": "Haiku",
+        "self": false,
+        "n_wrong": 255,
+        "catch": 0.34509804,
+        "catch_95ci": [
+          0.24444444,
+          0.45487365
+        ],
+        "keep_correct": 0.83893077,
+        "youden_J": 0.18402881
+      },
+      "GPT-4o-mini\u2192Gemini": {
+        "generator": "GPT-4o-mini",
+        "verifier": "Gemini",
+        "self": false,
+        "n_wrong": 249,
+        "catch": 0.3935743,
+        "catch_95ci": [
+          0.27935223,
+          0.51028807
+        ],
+        "keep_correct": 0.84399712,
+        "youden_J": 0.23757142
+      },
+      "GPT-4o-mini\u2192GPT-4o-mini": {
+        "generator": "GPT-4o-mini",
+        "verifier": "GPT-4o-mini",
+        "self": true,
+        "n_wrong": 249,
+        "catch": 0.04417671,
+        "catch_95ci": [
+          0.01886792,
+          0.07623318
+        ],
+        "keep_correct": 0.98274623,
+        "youden_J": 0.02692293
+      },
+      "GPT-4o-mini\u2192Haiku": {
+        "generator": "GPT-4o-mini",
+        "verifier": "Haiku",
+        "self": false,
+        "n_wrong": 249,
+        "catch": 0.35341365,
+        "catch_95ci": [
+          0.24404762,
+          0.46946565
+        ],
+        "keep_correct": 0.89000719,
+        "youden_J": 0.24342084
+      },
+      "Haiku\u2192Gemini": {
+        "generator": "Haiku",
+        "verifier": "Gemini",
+        "self": false,
+        "n_wrong": 260,
+        "catch": 0.38076923,
+        "catch_95ci": [
+          0.27067669,
+          0.49635036
+        ],
+        "keep_correct": 0.82550336,
+        "youden_J": 0.20627259
+      },
+      "Haiku\u2192GPT-4o-mini": {
+        "generator": "Haiku",
+        "verifier": "GPT-4o-mini",
+        "self": false,
+        "n_wrong": 260,
+        "catch": 0.41538462,
+        "catch_95ci": [
+          0.30496454,
+          0.53112033
+        ],
+        "keep_correct": 0.83691275,
+        "youden_J": 0.25229737
+      },
+      "Haiku\u2192Haiku": {
+        "generator": "Haiku",
+        "verifier": "Haiku",
+        "self": true,
+        "n_wrong": 260,
+        "catch": 0.07692308,
+        "catch_95ci": [
+          0.04214559,
+          0.11787072
+        ],
+        "keep_correct": 0.9885906,
+        "youden_J": 0.06551368
+      }
+    },
+    "confusion": {
+      "agree_self": {
+        "correct_accept": 1426,
+        "false_accept": 226,
+        "false_reject": 33,
+        "correct_reject": 29,
+        "precision_of_accept": 0.86319613,
+        "recall_correct (keep)": 0.97738177,
+        "catch_wrong (TNR)": 0.11372549,
+        "FPR (wrong accepted)": 0.88627451,
+        "FNR (correct rejected)": 0.02261823,
+        "escalation_rate": 0.0361727,
+        "youden_J": 0.09110726
+      },
+      "agree_cross": {
+        "correct_accept": 1179,
+        "false_accept": 146,
+        "false_reject": 280,
+        "correct_reject": 109,
+        "precision_of_accept": 0.88981132,
+        "recall_correct (keep)": 0.80808773,
+        "catch_wrong (TNR)": 0.42745098,
+        "FPR (wrong accepted)": 0.57254902,
+        "FNR (correct rejected)": 0.19191227,
+        "escalation_rate": 0.22695449,
+        "youden_J": 0.23553871
+      },
+      "tests_self": {
+        "correct_accept": 1244,
+        "false_accept": 202,
+        "false_reject": 215,
+        "correct_reject": 53,
+        "precision_of_accept": 0.86030429,
+        "recall_correct (keep)": 0.85263879,
+        "catch_wrong (TNR)": 0.20784314,
+        "FPR (wrong accepted)": 0.79215686,
+        "FNR (correct rejected)": 0.14736121,
+        "escalation_rate": 0.15635939,
+        "youden_J": 0.06048193
+      },
+      "tests_cross": {
+        "correct_accept": 1079,
+        "false_accept": 178,
+        "false_reject": 380,
+        "correct_reject": 77,
+        "precision_of_accept": 0.858393,
+        "recall_correct (keep)": 0.73954764,
+        "catch_wrong (TNR)": 0.30196078,
+        "FPR (wrong accepted)": 0.69803922,
+        "FNR (correct rejected)": 0.26045236,
+        "escalation_rate": 0.26662777,
+        "youden_J": 0.04150842
+      },
+      "judge_self": {
+        "correct_accept": 1335,
+        "false_accept": 194,
+        "false_reject": 124,
+        "correct_reject": 61,
+        "precision_of_accept": 0.87311969,
+        "recall_correct (keep)": 0.91501028,
+        "catch_wrong (TNR)": 0.23921569,
+        "FPR (wrong accepted)": 0.76078431,
+        "FNR (correct rejected)": 0.08498972,
+        "escalation_rate": 0.10793466,
+        "youden_J": 0.15422597
+      },
+      "judge_cross": {
+        "correct_accept": 675,
+        "false_accept": 81,
+        "false_reject": 784,
+        "correct_reject": 174,
+        "precision_of_accept": 0.89285714,
+        "recall_correct (keep)": 0.46264565,
+        "catch_wrong (TNR)": 0.68235294,
+        "FPR (wrong accepted)": 0.31764706,
+        "FNR (correct rejected)": 0.53735435,
+        "escalation_rate": 0.55892649,
+        "youden_J": 0.14499859
+      }
+    },
+    "reference_failures": {
+      "n_tasks": 378,
+      "failures": [
+        {
+          "task_id": "Mbpp/255",
+          "base": "pass",
+          "plus": "fail",
+          "plus_fail_tests": 1
+        }
+      ]
+    },
+    "cascade_orders": {
+      "Gemini \u2192 GPT-4o-mini \u2192 Haiku": {
+        "success": 0.8042328,
+        "cost_per_1k": 0.15400595,
+        "false_accept": 0.15079365
+      },
+      "GPT-4o-mini \u2192 Gemini \u2192 Haiku": {
+        "success": 0.8,
+        "cost_per_1k": 0.13571167,
+        "false_accept": 0.15502646
+      }
+    }
+  }
+}

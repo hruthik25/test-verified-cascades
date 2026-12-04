@@ -1,0 +1,212 @@
+{
+  "humaneval": {
+    "latency_s": {
+      "Gemini": {
+        "mean": 1.258,
+        "median": 0.835,
+        "p90": 1.563,
+        "p99": 12.798,
+        "n": 820
+      },
+      "GPT-4o-mini": {
+        "mean": 3.748,
+        "median": 3.034,
+        "p90": 5.256,
+        "p99": 23.887,
+        "n": 820
+      },
+      "Haiku": {
+        "mean": 1.572,
+        "median": 1.321,
+        "p90": 2.404,
+        "p99": 5.515,
+        "n": 820
+      },
+      "Cascade (incl. base-test checks)": {
+        "mean": 1.897,
+        "median": 1.041,
+        "p90": 3.295,
+        "p99": 19.73,
+        "n": 820
+      }
+    },
+    "base_check_time_s": {
+      "mean": 0.186,
+      "median": 0.177,
+      "p90": 0.182,
+      "p99": 0.233,
+      "n": 300
+    },
+    "mean_model_calls_cascade": 1.126,
+    "tier_answering": {
+      "Gemini": 0.9244,
+      "GPT-4o-mini": 0.0256,
+      "Haiku": 0.0207,
+      "none passed (fallback)": 0.0293
+    },
+    "empty_generations": {
+      "Gemini": 0,
+      "GPT-4o-mini": 0,
+      "Haiku": 0
+    },
+    "stability": {
+      "Gemini": {
+        "success_per_run": [
+          86.6,
+          88.4,
+          89.0,
+          88.4,
+          86.6
+        ],
+        "mean": 87.8,
+        "sd_across_runs": 1.14,
+        "range": 2.44,
+        "tasks_flipping_across_runs": 0.1463
+      },
+      "GPT-4o-mini": {
+        "success_per_run": [
+          80.5,
+          81.1,
+          82.3,
+          81.1,
+          82.9
+        ],
+        "mean": 81.59,
+        "sd_across_runs": 1.0,
+        "range": 2.44,
+        "tasks_flipping_across_runs": 0.1463
+      },
+      "Haiku": {
+        "success_per_run": [
+          88.4,
+          88.4,
+          89.0,
+          90.2,
+          89.6
+        ],
+        "mean": 89.15,
+        "sd_across_runs": 0.8,
+        "range": 1.83,
+        "tasks_flipping_across_runs": 0.0488
+      },
+      "Cascade": {
+        "success_per_run": [
+          89.6,
+          90.9,
+          91.5,
+          92.1,
+          91.5
+        ],
+        "mean": 91.1,
+        "sd_across_runs": 0.92,
+        "range": 2.44,
+        "tasks_flipping_across_runs": 0.0915
+      }
+    }
+  },
+  "mbpp": {
+    "latency_s": {
+      "Gemini": {
+        "mean": 2.373,
+        "median": 0.602,
+        "p90": 1.197,
+        "p99": 67.649,
+        "n": 1890
+      },
+      "GPT-4o-mini": {
+        "mean": 2.219,
+        "median": 1.02,
+        "p90": 2.061,
+        "p99": 36.39,
+        "n": 1890
+      },
+      "Haiku": {
+        "mean": 2.38,
+        "median": 0.996,
+        "p90": 2.118,
+        "p99": 36.344,
+        "n": 1890
+      },
+      "Cascade (incl. base-test checks)": {
+        "mean": 3.084,
+        "median": 0.802,
+        "p90": 3.15,
+        "p99": 67.909,
+        "n": 1890
+      }
+    },
+    "base_check_time_s": {
+      "mean": 0.19,
+      "median": 0.188,
+      "p90": 0.194,
+      "p99": 0.252,
+      "n": 300
+    },
+    "mean_model_calls_cascade": 1.154,
+    "tier_answering": {
+      "Gemini": 0.9069,
+      "GPT-4o-mini": 0.0317,
+      "Haiku": 0.0164,
+      "none passed (fallback)": 0.045
+    },
+    "empty_generations": {
+      "Gemini": 0,
+      "GPT-4o-mini": 0,
+      "Haiku": 0
+    },
+    "stability": {
+      "Gemini": {
+        "success_per_run": [
+          77.0,
+          77.0,
+          75.4,
+          78.6,
+          78.0
+        ],
+        "mean": 77.2,
+        "sd_across_runs": 1.22,
+        "range": 3.17,
+        "tasks_flipping_across_runs": 0.1138
+      },
+      "GPT-4o-mini": {
+        "success_per_run": [
+          73.8,
+          73.5,
+          74.1,
+          72.2,
+          74.3
+        ],
+        "mean": 73.6,
+        "sd_across_runs": 0.82,
+        "range": 2.12,
+        "tasks_flipping_across_runs": 0.1005
+      },
+      "Haiku": {
+        "success_per_run": [
+          78.3,
+          79.1,
+          79.1,
+          79.6,
+          78.0
+        ],
+        "mean": 78.84,
+        "sd_across_runs": 0.65,
+        "range": 1.59,
+        "tasks_flipping_across_runs": 0.0661
+      },
+      "Cascade": {
+        "success_per_run": [
+          79.4,
+          79.9,
+          79.1,
+          82.3,
+          81.5
+        ],
+        "mean": 80.42,
+        "sd_across_runs": 1.39,
+        "range": 3.17,
+        "tasks_flipping_across_runs": 0.0899
+      }
+    }
+  }
+}

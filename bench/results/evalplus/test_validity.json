@@ -1,0 +1,54 @@
+{
+  "humaneval": {
+    "Gemini": {
+      "tasks": 163,
+      "assertions": 1631,
+      "valid_assertion_rate": 0.87369712,
+      "reference_accepted_rate": 0.82208589,
+      "all_valid_task_rate": 0.53374233,
+      "invalid_with_float_expected": 0.05825243
+    },
+    "GPT-4o-mini": {
+      "tasks": 163,
+      "assertions": 1631,
+      "valid_assertion_rate": 0.82096873,
+      "reference_accepted_rate": 0.71165644,
+      "all_valid_task_rate": 0.3803681,
+      "invalid_with_float_expected": 0.05821918
+    },
+    "Haiku": {
+      "tasks": 163,
+      "assertions": 1642,
+      "valid_assertion_rate": 0.9001218,
+      "reference_accepted_rate": 0.88343558,
+      "all_valid_task_rate": 0.54601227,
+      "invalid_with_float_expected": 0.04878049
+    }
+  },
+  "mbpp": {
+    "Gemini": {
+      "tasks": 377,
+      "assertions": 3771,
+      "valid_assertion_rate": 0.83107929,
+      "reference_accepted_rate": 0.76657825,
+      "all_valid_task_rate": 0.46153846,
+      "invalid_with_float_expected": 0.09105181
+    },
+    "GPT-4o-mini": {
+      "tasks": 377,
+      "assertions": 3770,
+      "valid_assertion_rate": 0.78196286,
+      "reference_accepted_rate": 0.66047745,
+      "all_valid_task_rate": 0.36339523,
+      "invalid_with_float_expected": 0.12895377
+    },
+    "Haiku": {
+      "tasks": 377,
+      "assertions": 3776,
+      "valid_assertion_rate": 0.87447034,
+      "reference_accepted_rate": 0.82758621,
+      "all_valid_task_rate": 0.57559682,
+      "invalid_with_float_expected": 0.08227848
+    }
+  }
+}

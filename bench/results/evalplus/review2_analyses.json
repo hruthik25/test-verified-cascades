@@ -1,0 +1,708 @@
+{
+  "humaneval": {
+    "matrix_J": {
+      "Gemini\u2192GPT-4o-mini": {
+        "J_cross": [
+          0.30270468,
+          0.00068561,
+          0.56570295
+        ],
+        "J_self": 0.05255848,
+        "dJ": [
+          0.2501462,
+          -0.03553806,
+          0.50526316
+        ],
+        "rejection_precision_cross": 0.11049724,
+        "rejection_precision_self": 0.13636364
+      },
+      "Gemini\u2192Haiku": {
+        "J_cross": [
+          0.21703216,
+          -0.06640316,
+          0.50022302
+        ],
+        "J_self": 0.05255848,
+        "dJ": [
+          0.16447368,
+          -0.09236948,
+          0.41087955
+        ],
+        "rejection_precision_cross": 0.11382114,
+        "rejection_precision_self": 0.13636364
+      },
+      "GPT-4o-mini\u2192Gemini": {
+        "J_cross": [
+          0.29262964,
+          0.00607815,
+          0.60777126
+        ],
+        "J_self": 0.01690238,
+        "dJ": [
+          0.27572726,
+          -0.02037486,
+          0.59023761
+        ],
+        "rejection_precision_cross": 0.13740458,
+        "rejection_precision_self": 0.08
+      },
+      "GPT-4o-mini\u2192Haiku": {
+        "J_cross": [
+          0.24732666,
+          -0.04178599,
+          0.55621302
+        ],
+        "J_self": 0.01690238,
+        "dJ": [
+          0.23042428,
+          -0.07121921,
+          0.53319793
+        ],
+        "rejection_precision_cross": 0.128,
+        "rejection_precision_self": 0.08
+      },
+      "Haiku\u2192Gemini": {
+        "J_cross": [
+          0.46904925,
+          0.17644558,
+          0.75317647
+        ],
+        "J_self": 0.05155609,
+        "dJ": [
+          0.41749316,
+          0.12873563,
+          0.69710236
+        ],
+        "rejection_precision_cross": 0.20833333,
+        "rejection_precision_self": 0.27272727
+      },
+      "Haiku\u2192GPT-4o-mini": {
+        "J_cross": [
+          0.53112175,
+          0.24202713,
+          0.78116711
+        ],
+        "J_self": 0.05155609,
+        "dJ": [
+          0.47956566,
+          0.17689088,
+          0.7487215
+        ],
+        "rejection_precision_cross": 0.18367347,
+        "rejection_precision_self": 0.27272727
+      }
+    },
+    "verifier_J": {
+      "agree": {
+        "J_self": [
+          0.05255848,
+          -0.02482759,
+          0.15709291
+        ],
+        "J_cross": [
+          0.30270468,
+          0.00615269,
+          0.55855792
+        ],
+        "dJ": [
+          0.2501462,
+          -0.03312051,
+          0.50237695
+        ],
+        "rejection_precision_self": [
+          0.13636364,
+          0.0,
+          0.31578947
+        ],
+        "rejection_precision_cross": [
+          0.11049724,
+          0.03468208,
+          0.2047619
+        ]
+      },
+      "judge": {
+        "J_self": [
+          0.24217836,
+          0.05813098,
+          0.43598862
+        ],
+        "J_cross": [
+          0.27711988,
+          0.01977401,
+          0.49798116
+        ],
+        "dJ": [
+          0.03494152,
+          -0.14914256,
+          0.23028035
+        ],
+        "rejection_precision_self": [
+          0.18461538,
+          0.06,
+          0.33333333
+        ],
+        "rejection_precision_cross": [
+          0.07799443,
+          0.03496503,
+          0.12957746
+        ]
+      },
+      "tests": {
+        "J_self": [
+          -0.1500731,
+          -0.2260274,
+          -0.05646093
+        ],
+        "J_cross": [
+          -0.23209064,
+          -0.32872928,
+          -0.10876011
+        ],
+        "dJ": [
+          -0.08201754,
+          -0.16552668,
+          0.01610354
+        ],
+        "rejection_precision_self": [
+          0.0078125,
+          0.0,
+          0.02830189
+        ],
+        "rejection_precision_cross": [
+          0.00966184,
+          0.0,
+          0.02643172
+        ]
+      },
+      "base_rate_wrong_among_base_passing": 0.05013193
+    },
+    "dependence": {
+      "conditional": {
+        "P(Gemini wrong | Gemini wrong)": [
+          0.72,
+          0.59027778,
+          0.81679389
+        ],
+        "P(GPT-4o-mini wrong | Gemini wrong)": [
+          0.74,
+          0.58526316,
+          0.85555556
+        ],
+        "P(Haiku wrong | Gemini wrong)": [
+          0.574,
+          0.38028169,
+          0.73814433
+        ],
+        "P(Gemini wrong | GPT-4o-mini wrong)": [
+          0.49006623,
+          0.34444444,
+          0.6283871
+        ],
+        "P(GPT-4o-mini wrong | GPT-4o-mini wrong)": [
+          0.80463576,
+          0.72068966,
+          0.87288136
+        ],
+        "P(Haiku wrong | GPT-4o-mini wrong)": [
+          0.42251656,
+          0.26495726,
+          0.57721519
+        ],
+        "P(Gemini wrong | Haiku wrong)": [
+          0.64494382,
+          0.4504065,
+          0.814
+        ],
+        "P(GPT-4o-mini wrong | Haiku wrong)": [
+          0.71685393,
+          0.525,
+          0.88421053
+        ],
+        "P(Haiku wrong | Haiku wrong)": [
+          0.88764045,
+          0.7890625,
+          0.95698925
+        ]
+      },
+      "matched_same_wrong": {
+        "Gemini within vs Gemini\u2013GPT-4o-mini": {
+          "n_tasks": 19,
+          "within": [
+            0.53684211,
+            0.35964912,
+            0.71403509
+          ],
+          "cross": [
+            0.48210526,
+            0.3,
+            0.66578947
+          ],
+          "diff": [
+            0.05473684,
+            -0.05614035,
+            0.16614035
+          ]
+        },
+        "Gemini within vs Gemini\u2013Haiku": {
+          "n_tasks": 14,
+          "within": [
+            0.49047619,
+            0.3,
+            0.68571429
+          ],
+          "cross": [
+            0.36714286,
+            0.18142857,
+            0.56714286
+          ],
+          "diff": [
+            0.12333333,
+            -0.0897619,
+            0.35666667
+          ]
+        },
+        "GPT-4o-mini within vs GPT-4o-mini\u2013Gemini": {
+          "n_tasks": 22,
+          "within": [
+            0.73939394,
+            0.57121212,
+            0.89090909
+          ],
+          "cross": [
+            0.46181818,
+            0.28863636,
+            0.635
+          ],
+          "diff": [
+            0.27757576,
+            0.09848485,
+            0.46
+          ]
+        },
+        "GPT-4o-mini within vs GPT-4o-mini\u2013Haiku": {
+          "n_tasks": 17,
+          "within": [
+            0.78627451,
+            0.62941176,
+            0.92745098
+          ],
+          "cross": [
+            0.27764706,
+            0.09647059,
+            0.48941176
+          ],
+          "diff": [
+            0.50862745,
+            0.30666667,
+            0.70588235
+          ]
+        },
+        "Haiku within vs Haiku\u2013Gemini": {
+          "n_tasks": 16,
+          "within": [
+            0.80625,
+            0.61875,
+            0.975
+          ],
+          "cross": [
+            0.29,
+            0.125,
+            0.474375
+          ],
+          "diff": [
+            0.51625,
+            0.294375,
+            0.73625
+          ]
+        },
+        "Haiku within vs Haiku\u2013GPT-4o-mini": {
+          "n_tasks": 16,
+          "within": [
+            0.74375,
+            0.5375,
+            0.93125
+          ],
+          "cross": [
+            0.295,
+            0.1075,
+            0.5125
+          ],
+          "diff": [
+            0.44875,
+            0.20625,
+            0.69375
+          ]
+        }
+      }
+    },
+    "sensitivity": {
+      "all": {
+        "n_tasks": 164,
+        "haiku": 0.89146341,
+        "cascade": 0.91097561,
+        "false_accept": 0.0597561,
+        "cost_ratio_haiku_over_cascade": 6.24
+      },
+      "excl_ref_failures": {
+        "n_tasks": 163,
+        "haiku": 0.89693252,
+        "cascade": 0.91656442,
+        "false_accept": 0.0601227,
+        "cost_ratio_haiku_over_cascade": 6.84
+      }
+    }
+  },
+  "mbpp": {
+    "matrix_J": {
+      "Gemini\u2192GPT-4o-mini": {
+        "J_cross": [
+          0.23553871,
+          0.12371435,
+          0.35198701
+        ],
+        "J_self": 0.09110726,
+        "dJ": [
+          0.14443145,
+          0.04323969,
+          0.24841815
+        ],
+        "rejection_precision_cross": 0.28020566,
+        "rejection_precision_self": 0.46774194
+      },
+      "Gemini\u2192Haiku": {
+        "J_cross": [
+          0.18402881,
+          0.07650688,
+          0.29993232
+        ],
+        "J_self": 0.09110726,
+        "dJ": [
+          0.09292156,
+          -0.00356539,
+          0.19855849
+        ],
+        "rejection_precision_cross": 0.27244582,
+        "rejection_precision_self": 0.46774194
+      },
+      "GPT-4o-mini\u2192Gemini": {
+        "J_cross": [
+          0.23757142,
+          0.11892254,
+          0.36325386
+        ],
+        "J_self": 0.02692293,
+        "dJ": [
+          0.21064849,
+          0.09703821,
+          0.33557352
+        ],
+        "rejection_precision_cross": 0.31111111,
+        "rejection_precision_self": 0.31428571
+      },
+      "GPT-4o-mini\u2192Haiku": {
+        "J_cross": [
+          0.24342084,
+          0.13295549,
+          0.36363234
+        ],
+        "J_self": 0.02692293,
+        "dJ": [
+          0.21649791,
+          0.10658053,
+          0.33260306
+        ],
+        "rejection_precision_cross": 0.36514523,
+        "rejection_precision_self": 0.31428571
+      },
+      "Haiku\u2192Gemini": {
+        "J_cross": [
+          0.20627259,
+          0.09316211,
+          0.32674244
+        ],
+        "J_self": 0.06551368,
+        "dJ": [
+          0.14075891,
+          0.03967491,
+          0.24964051
+        ],
+        "rejection_precision_cross": 0.27576602,
+        "rejection_precision_self": 0.54054054
+      },
+      "Haiku\u2192GPT-4o-mini": {
+        "J_cross": [
+          0.25229737,
+          0.13739141,
+          0.37297872
+        ],
+        "J_self": 0.06551368,
+        "dJ": [
+          0.18678369,
+          0.08091571,
+          0.29613118
+        ],
+        "rejection_precision_cross": 0.30769231,
+        "rejection_precision_self": 0.54054054
+      }
+    },
+    "verifier_J": {
+      "agree": {
+        "J_self": [
+          0.09110726,
+          0.04653333,
+          0.14506196
+        ],
+        "J_cross": [
+          0.23553871,
+          0.12375961,
+          0.3500126
+        ],
+        "dJ": [
+          0.14443145,
+          0.04138836,
+          0.24738432
+        ],
+        "rejection_precision_self": [
+          0.46774194,
+          0.32727273,
+          0.60655738
+        ],
+        "rejection_precision_cross": [
+          0.28020566,
+          0.2016129,
+          0.36708861
+        ]
+      },
+      "judge": {
+        "J_self": [
+          0.15422597,
+          0.06633731,
+          0.24941339
+        ],
+        "J_cross": [
+          0.14499859,
+          0.04373256,
+          0.24661092
+        ],
+        "dJ": [
+          -0.00922738,
+          -0.12713621,
+          0.1003872
+        ],
+        "rejection_precision_self": [
+          0.32972973,
+          0.21568627,
+          0.45454545
+        ],
+        "rejection_precision_cross": [
+          0.18162839,
+          0.13614104,
+          0.22954304
+        ]
+      },
+      "tests": {
+        "J_self": [
+          0.06048193,
+          -0.04429066,
+          0.17309287
+        ],
+        "J_cross": [
+          0.04150842,
+          -0.07757153,
+          0.16769416
+        ],
+        "dJ": [
+          -0.01897351,
+          -0.12969222,
+          0.09651669
+        ],
+        "rejection_precision_self": [
+          0.19776119,
+          0.10526316,
+          0.3019802
+        ],
+        "rejection_precision_cross": [
+          0.16849015,
+          0.1032967,
+          0.24153499
+        ]
+      },
+      "base_rate_wrong_among_base_passing": 0.1487748
+    },
+    "dependence": {
+      "conditional": {
+        "P(Gemini wrong | Gemini wrong)": [
+          0.87470998,
+          0.832,
+          0.91028226
+        ],
+        "P(GPT-4o-mini wrong | Gemini wrong)": [
+          0.81345708,
+          0.74553991,
+          0.8745679
+        ],
+        "P(Haiku wrong | Gemini wrong)": [
+          0.74663573,
+          0.66830467,
+          0.81818182
+        ],
+        "P(Gemini wrong | GPT-4o-mini wrong)": [
+          0.70260521,
+          0.62073171,
+          0.77619962
+        ],
+        "P(GPT-4o-mini wrong | GPT-4o-mini wrong)": [
+          0.90180361,
+          0.86862745,
+          0.93122677
+        ],
+        "P(Haiku wrong | GPT-4o-mini wrong)": [
+          0.66292585,
+          0.57639485,
+          0.74199134
+        ],
+        "P(Gemini wrong | Haiku wrong)": [
+          0.8045,
+          0.72938144,
+          0.8713253
+        ],
+        "P(GPT-4o-mini wrong | Haiku wrong)": [
+          0.827,
+          0.75027027,
+          0.89354839
+        ],
+        "P(Haiku wrong | Haiku wrong)": [
+          0.91875,
+          0.88300836,
+          0.94895592
+        ]
+      },
+      "matched_same_wrong": {
+        "Gemini within vs Gemini\u2013GPT-4o-mini": {
+          "n_tasks": 79,
+          "within": [
+            0.69831224,
+            0.61350211,
+            0.78059072
+          ],
+          "cross": [
+            0.52042194,
+            0.42118143,
+            0.61864979
+          ],
+          "diff": [
+            0.1778903,
+            0.10818565,
+            0.25265823
+          ]
+        },
+        "Gemini within vs Gemini\u2013Haiku": {
+          "n_tasks": 77,
+          "within": [
+            0.7008658,
+            0.61298701,
+            0.78398268
+          ],
+          "cross": [
+            0.55900433,
+            0.45939394,
+            0.65437229
+          ],
+          "diff": [
+            0.14186147,
+            0.07320346,
+            0.21623377
+          ]
+        },
+        "GPT-4o-mini within vs GPT-4o-mini\u2013Gemini": {
+          "n_tasks": 80,
+          "within": [
+            0.73333333,
+            0.65416667,
+            0.8075
+          ],
+          "cross": [
+            0.49516667,
+            0.39625,
+            0.59375
+          ],
+          "diff": [
+            0.23816667,
+            0.15866667,
+            0.32133333
+          ]
+        },
+        "GPT-4o-mini within vs GPT-4o-mini\u2013Haiku": {
+          "n_tasks": 75,
+          "within": [
+            0.72,
+            0.63777778,
+            0.79955556
+          ],
+          "cross": [
+            0.50474074,
+            0.40527407,
+            0.60666667
+          ],
+          "diff": [
+            0.21525926,
+            0.13511111,
+            0.30151111
+          ]
+        },
+        "Haiku within vs Haiku\u2013Gemini": {
+          "n_tasks": 77,
+          "within": [
+            0.78614719,
+            0.70952381,
+            0.85714286
+          ],
+          "cross": [
+            0.56939394,
+            0.47108225,
+            0.66627706
+          ],
+          "diff": [
+            0.21675325,
+            0.13831169,
+            0.30181818
+          ]
+        },
+        "Haiku within vs Haiku\u2013GPT-4o-mini": {
+          "n_tasks": 74,
+          "within": [
+            0.78288288,
+            0.7036036,
+            0.85810811
+          ],
+          "cross": [
+            0.52507508,
+            0.42432432,
+            0.62264264
+          ],
+          "diff": [
+            0.25780781,
+            0.1727027,
+            0.34621622
+          ]
+        }
+      }
+    },
+    "sensitivity": {
+      "all": {
+        "n_tasks": 378,
+        "haiku": 0.78835979,
+        "cascade": 0.8042328,
+        "false_accept": 0.15079365,
+        "cost_ratio_haiku_over_cascade": 4.63
+      },
+      "excl_ref_failures": {
+        "n_tasks": 377,
+        "haiku": 0.79045093,
+        "cascade": 0.80636605,
+        "false_accept": 0.14854111,
+        "cost_ratio_haiku_over_cascade": 4.63
+      }
+    }
+  }
+}
