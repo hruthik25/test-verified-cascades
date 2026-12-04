@@ -2,7 +2,7 @@
 
 Code, raw generations and analysis scripts for the paper
 **"When Do Test-Verified LLM Cascades Fail? Correlated Errors and Cross-Model Verification for Code Generation"**
-(Hruthik Vurukonda). arXiv: _link added on release_.
+(Hruthik Vurukonda). Preprint: [doi.org/10.5281/zenodo.24648470](https://doi.org/10.5281/zenodo.24648470).
 
 ## What is here
 
@@ -56,11 +56,12 @@ EvalPlus executes model-generated code. Its guard is not a security sandbox; run
 ## Citation
 
 ```bibtex
-@article{vurukonda2026cascades,
+@misc{vurukonda2026cascades,
   title  = {When Do Test-Verified {LLM} Cascades Fail? Correlated Errors and Cross-Model Verification for Code Generation},
   author = {Vurukonda, Hruthik},
-  journal= {arXiv preprint arXiv:XXXX.XXXXX},
-  year   = {2026}
+  year   = {2026},
+  publisher = {Zenodo},
+  doi    = {10.5281/zenodo.24648470}
 }
 ```
 
